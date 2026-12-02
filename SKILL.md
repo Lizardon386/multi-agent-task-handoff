@@ -9,7 +9,7 @@ argument-hint: "[--workspace <PATH>] [--nosave] [--gear <key>[=<值>] | --gear l
 
 ## 术语
 
-- **项目 / 项目目录**：宿主打开的那个目录/仓库（Claude 项目、Qoder 工作区、WorkBuddy 空间、OpenCode/ZCode/Codex 项目）；项目目录指其绝对路径，**唯一写入根**，来自宿主已打开的目录，或无项目时新建的目录。
+- **项目 / 项目目录**：宿主打开的那个目录/仓库（Claude 项目、Qoder 工作区、WorkBuddy 空间、Trae 项目、OpenCode/ZCode/Codex 项目）；项目目录指其绝对路径，**唯一写入根**，来自宿主已打开的目录，或无项目时新建的目录。
 - **工作区根**：`AGENT_WORKSPACE` 容器；只用来新建项目目录，**不是写入目标**。**当前目录**：`pwd`；可 `cd`，不改变项目。
 - 交接文档只在 `<项目目录>/handoff/`；GitHub 项目 README 固定在项目根，非 GitHub 项目按需，设计/方案/指导类在 `docs/`。宿主差异与项目目录来源查 `$AGENT_CONFIG/AGENT_CAPABILITIES.md`，SKILL 只举例，不写宿主专属规则。
 

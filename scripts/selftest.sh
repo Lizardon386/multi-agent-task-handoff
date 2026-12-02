@@ -154,6 +154,33 @@ else
   bad "配置: plan/ 未忽略"
 fi
 
+# 8.5 宿主识别（Trae）
+mkdir -p "$tmp/trae-cn" "$tmp/hostcfg"
+cp assets/config.toml.tpl "$tmp/hostcfg/config.toml"
+if out=$(TRAE_USER_DATA_DIR="$tmp/trae-cn" sh -c '. "$1/scripts/lib.sh"; detect_host && printf "%s|%s|%s" "$host" "$cfg" "$cfg_src"' sh "$repo" 2>/dev/null) \
+  && [ "$out" = "trae|$tmp/trae-cn|TRAE_USER_DATA_DIR" ]; then
+  ok "宿主: TRAE_USER_DATA_DIR 识别为 trae"
+else
+  bad "宿主: Trae 识别异常（$out）"
+fi
+if TRAE_USER_DATA_DIR="$tmp/trae-cn" AGENT_CONFIG="$tmp/hostcfg" sh install.sh --host trae --dryrun 2>/dev/null \
+  | grep -q "$tmp/trae-cn/skills/multi-agent-task-handoff"; then
+  ok "宿主: --host trae 安装目标"
+else
+  bad "宿主: --host trae 安装目标异常"
+fi
+if TRAE_USER_DATA_DIR="$tmp/trae-cn" AGENT_CONFIG="$tmp/hostcfg" sh scripts/handoff.sh --printpath --host trae 2>/dev/null \
+  | grep -q 'trae (--host)'; then
+  ok "宿主: --printpath 接受 trae"
+else
+  bad "宿主: --printpath 未接受 trae"
+fi
+if TRAE_USER_DATA_DIR="$tmp/trae-cn" AGENT_CONFIG="$tmp/hostcfg" sh install.sh --host nope --dryrun >/dev/null 2>&1; then
+  bad "宿主: 非法 --host 未退出"
+else
+  ok "宿主: 非法 --host 退出 1"
+fi
+
 # 9. 安装副本（从工作树拷贝，避免 install.sh 只装 HEAD）
 if command -v tar >/dev/null 2>&1; then
   mkdir -p "$tmp/src"

@@ -126,8 +126,8 @@ case "$retries" in ''|*[!0-9]*) usage_die "--retries 必须是正整数" ;; esac
 case "$delay" in ''|*[!0-9]*) usage_die "--delay 必须是非负整数" ;; esac
 if [ -n "$host_arg" ]; then
   case "$host_arg" in
-    qoder|claude|codex|opencode|zcode|workbuddy) ;;
-    *) usage_die "--host 只支持 qoder/claude/codex/opencode/zcode/workbuddy" ;;
+    qoder|claude|codex|opencode|zcode|workbuddy|trae) ;;
+    *) usage_die "--host 只支持 qoder/claude/codex/opencode/zcode/workbuddy/trae" ;;
   esac
 fi
 

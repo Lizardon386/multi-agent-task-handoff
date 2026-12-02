@@ -137,6 +137,12 @@ default_cfg() {
       else printf '%s\n' "$HOME/.config/opencode"; fi ;;
     zcode)
       if [ -n "${ZCODE_CONFIG_DIR:-}" ]; then printf '%s\n' "$ZCODE_CONFIG_DIR"; else printf '%s\n' "$HOME/.zcode"; fi ;;
+    trae)
+      if [ -n "${TRAE_CONFIG_DIR:-}" ]; then printf '%s\n' "$TRAE_CONFIG_DIR"
+      elif [ -n "${TRAE_USER_DATA_DIR:-}" ]; then printf '%s\n' "$TRAE_USER_DATA_DIR"
+      elif [ -d "$HOME/.trae-cn" ]; then printf '%s\n' "$HOME/.trae-cn"
+      elif [ -d "$HOME/.trae" ]; then printf '%s\n' "$HOME/.trae"
+      else printf '%s\n' "$HOME/.trae-cn"; fi ;;
     workbuddy)
       if [ -n "${WORKBUDDY_CONFIG_DIR:-}" ]; then printf '%s\n' "$WORKBUDDY_CONFIG_DIR"
       elif [ -n "${CODEBUDDY_CONFIG_DIR:-}" ]; then printf '%s\n' "$CODEBUDDY_CONFIG_DIR"
@@ -159,6 +165,16 @@ detect_host() {
   fi
   if [ -n "${CODEBUDDY_CONFIG_DIR:-}" ]; then
     host=workbuddy; cfg=$CODEBUDDY_CONFIG_DIR; cfg_src=CODEBUDDY_CONFIG_DIR; return 0
+  fi
+  # Trae CN：TRAE_* 变量唯一，不与其它宿主冲突；先认显式目录，再退到会话变量。
+  if [ -n "${TRAE_CONFIG_DIR:-}" ]; then
+    host=trae; cfg=$TRAE_CONFIG_DIR; cfg_src=TRAE_CONFIG_DIR; return 0
+  fi
+  if [ -n "${TRAE_USER_DATA_DIR:-}" ]; then
+    host=trae; cfg=$TRAE_USER_DATA_DIR; cfg_src=TRAE_USER_DATA_DIR; return 0
+  fi
+  if [ -n "${TRAE_CHAT_SESSION_ID:-}" ] || [ -n "${TRAE_PROJECT_ID:-}" ]; then
+    host=trae; cfg=$(default_cfg trae); cfg_src=TRAE_CHAT_SESSION_ID; return 0
   fi
   if [ -n "${QODER_CONFIG_DIR:-}" ]; then
     host=qoder; cfg=$QODER_CONFIG_DIR; cfg_src=QODER_CONFIG_DIR; return 0

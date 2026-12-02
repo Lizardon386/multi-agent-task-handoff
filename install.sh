@@ -28,6 +28,7 @@ usage() {
   Codex        CODEX_HOME
   OpenCode     OPENCODE / OPENCODE_CONFIG_DIR
   ZCode        ZCODE_CONFIG_DIR / ZCODE_APP_VERSION
+  Trae CN      TRAE_USER_DATA_DIR / TRAE_CONFIG_DIR
   WorkBuddy    CODEBUDDY_HOST=workbuddy* / WORKBUDDY_CONFIG_DIR / CODEBUDDY_CONFIG_DIR
 
 安装目录 = <宿主配置目录>/skills/multi-agent-task-handoff
@@ -35,7 +36,7 @@ usage() {
 
 选项:
   --dryrun        只打印将要做什么，不写文件
-  --host NAME      qoder | claude | codex | opencode | zcode | workbuddy（识别不出时显式指定）
+  --host NAME      qoder | claude | codex | opencode | zcode | workbuddy | trae（识别不出时显式指定）
   --target DIR     直接指定安装目录（与 --host 二选一）
   --force          覆盖没有 .skill-version 的非空目录
   --noregister    不把目标写进 $AGENT_CONFIG/sync-paths
@@ -92,8 +93,8 @@ if [ -n "$target_arg" ]; then
   target_in=$(to_unix "$target_arg")
 elif [ -n "$host_arg" ]; then
   case "$host_arg" in
-    qoder|claude|codex|opencode|zcode|workbuddy) ;;
-    *) usage_die "--host 只支持 qoder/claude/codex/opencode/zcode/workbuddy" ;;
+    qoder|claude|codex|opencode|zcode|workbuddy|trae) ;;
+    *) usage_die "--host 只支持 qoder/claude/codex/opencode/zcode/workbuddy/trae" ;;
   esac
   host=$host_arg
   cfg=$(default_cfg "$host") || die "无法确定 $host 的配置目录"
@@ -103,8 +104,8 @@ elif detect_host; then
   target_in=$cfg/skills/$skill_id
 else
   cat >&2 <<'EOF'
-识别不出当前宿主。已检查: CODEBUDDY_HOST, WORKBUDDY_CONFIG_DIR, CODEBUDDY_CONFIG_DIR, QODER_CONFIG_DIR, QODERCN_CONFIG_DIR, CLAUDE_CONFIG_DIR, CLAUDECODE, CODEX_HOME, OPENCODE, OPENCODE_CONFIG_DIR, ZCODE_CONFIG_DIR, ZCODE_APP_VERSION。
-请用 --host qoder|claude|codex|opencode|zcode|workbuddy 或 --target DIR 指定。
+识别不出当前宿主。已检查: CODEBUDDY_HOST, WORKBUDDY_CONFIG_DIR, CODEBUDDY_CONFIG_DIR, QODER_CONFIG_DIR, QODERCN_CONFIG_DIR, CLAUDE_CONFIG_DIR, CLAUDECODE, CODEX_HOME, OPENCODE, OPENCODE_CONFIG_DIR, ZCODE_CONFIG_DIR, ZCODE_APP_VERSION, TRAE_CONFIG_DIR, TRAE_USER_DATA_DIR, TRAE_CHAT_SESSION_ID。
+请用 --host qoder|claude|codex|opencode|zcode|workbuddy|trae 或 --target DIR 指定。
 EOF
   exit 2
 fi

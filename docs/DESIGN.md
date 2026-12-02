@@ -439,7 +439,7 @@ flowchart LR
 
 | 术语 | 定义 | 不是什么 |
 |---|---|---|
-| 项目 | 宿主 UI 的工作单元：Claude 项目、Qoder 工作区、WorkBuddy 空间、OpenCode/ZCode/Codex 项目 | 不是 `AGENT_WORKSPACE` |
+| 项目 | 宿主 UI 的工作单元：Claude 项目、Qoder 工作区、WorkBuddy 空间、Trae 项目、OpenCode/ZCode/Codex 项目 | 不是 `AGENT_WORKSPACE` |
 | 项目目录 | 项目的绝对路径；唯一写入根；可为已打开项目或新建项目目录 | 不是工作区根 |
 | 工作区根 | `AGENT_WORKSPACE` 容器；只用来新建项目目录 | 不是写入目标 |
 | 当前目录 | `pwd`；可 `cd` | 不改变项目 |
