@@ -1,5 +1,6 @@
 .workbuddy/
 .claude/
+.zcode/
 handoff/PROMPT.md
 
 # 计划产出（默认不提交）
