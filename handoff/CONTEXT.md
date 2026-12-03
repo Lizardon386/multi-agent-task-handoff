@@ -28,19 +28,20 @@
 > 只写当前状态与在飞文件；已完成项压缩为结果，逐版本流水搬入 `COMPACT_BACKUP.md`；推送状态以 `git status -sb` 为准。
 
 - 已完成：
+  - 2026-12-03：Qoder 0.6.1（stable dcbbc67）`--probe --live` 复验：S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）、L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行已更新。
   - 2026-12-03：ZCode 4.1.2 重装复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认计划库 `<项目>/.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记，注册表 7 条；跨宿主 7 份副本 selftest 全 PASS（73 PASS / 0 FAIL / 3 SKIP）；修复 selftest 在安装副本内递归触发 `--save` 自测（`HANDOFF_SELFTEST_DONE` 守卫，`08c09b8`）；Windows 回归（空格路径、非 git、CRLF、`运行时.bat`、`%APPDATA%`）通过。
   - 2026-12-03：cc-haha L110 临时项目实跑通过（计划落 `<临时项目>/plan/<随机名>.md`，默认库无文件，会话存储按 cwd 编码可反查）；能力表 cc-haha 计划产出行 ✅ S08+L110。
   - 2026-12-02：Trae CN 宿主识别与安装（`--host trae` / `TRAE_USER_DATA_DIR`；selftest +4；能力表 5/5）。
   - 2026-11-25：交接状态门禁 `check_handoff_state`（PROMPT 新鲜度/限额/未提交/领先）接入 `--save` / `--push`；CHECK 增 C16。
   - 更早：密钥门禁（C15）、`plan/` 落点（C14）、`--observe`、selftest 建立；详细流水见 `COMPACT_BACKUP.md`。
-- 进行中：无。
+- 进行中：UI 手动删除 2 个 probe 测试会话（`probe-test-195542` 及其分支）；无代码改动。
 - 在飞文件（勿动）：无。
 - 维护侧优化：selftest 75 项 / CHECK C01–C16 / 卡片新鲜度与密钥门禁 / 计划落点；剩余优化项使用率为 0，不实施。
 
 ## 下一步
 > 只写可执行的 1–3 条；不写愿望或背景。
 
-1. 按 `--resume` 必跑项验证；7 份副本已对齐当前 HEAD，宿主升级后按 `--probe` 复验，不复用旧结论。
+1. 宿主升级后按 `--probe` 复验，不复用旧结论。
 2. 低优先级 backlog：Ubuntu/Linux 双平台往返；`plan/golden-squishing-map.md` 剩余三项仍在观察，未触发实施。
 
 ## MEMORY 提炼
@@ -67,7 +68,7 @@
 - 安装/注册表：`install.sh` 只装 HEAD（工作树未提交时副本仍落后）；旧 `.skill-sync-paths` 只在 `install.sh` 实际安装并登记时迁移，`--printpath` / `--dryrun` 只提示，`--syncall` 缺注册表+旧文件报错提示先 install；注册表换机不带，新机器重建。
 - 安装副本无 `handoff/PROMPT.md`（gitignore）：selftest 的 PROMPT 必需项降为 SKIP；`--save` 的 precommit 自测在 `HANDOFF_SELFTEST_DONE=1` 时跳过，否则副本内 selftest → `--save` → selftest 递归。
 - ZCode 计划模式会在会话项目根写 `.zcode/plans/plan-sess_<id>.md`（无配置键）：项目需 `.gitignore` 忽略 `.zcode/`，存量计划按 C14 迁入 `plan/`；协议计划仍由 agent 写 `<项目>/plan/`。
-- 能力表/工作区文档：`$AGENT_CONFIG/AGENT_CAPABILITIES.md` 只在不存在时播种；`AGENTS.md` / `PROJECT_RULES.md` 缺失时 `--check` 报 🟡、`--fix` 确认后播种；宿主升级可能改工具集（ZCode 3.18.0→4.1.2），投递/读回按表复验，不复用旧结论。
+- 能力表/工作区文档：`$AGENT_CONFIG/AGENT_CAPABILITIES.md` 只在不存在时播种；`AGENTS.md` / `PROJECT_RULES.md` 缺失时 `--check` 报 🟡、`--fix` 确认后播种；宿主升级可能改工具集（ZCode 3.18.0→4.1.2、Qoder 0.5.7→0.6.1），投递/读回按表复验，不复用旧结论。Qoder 0.6.1：agent 仅 `ExitPlanMode`（无 `EnterPlanMode`，计划模式由 UI 切换）；测试会话无删除 API，需 UI 手删；cygpath 把 `C:\Users\<用户>` 显示为 `/c/Users/<别名>` 是同一目录。
 - 入口/发布：`install.sh` 只安装，诊断/同步用 `scripts/handoff.sh`（Windows `scripts/运行时.bat`），不加运行时子命令；包文件（`SKILL.md`、`scripts/`、`install.sh`、`安装.bat`、`assets/`、`LICENSE`）必须留根；GitHub README 固定在根，不生成 `.github/README.md`。
 - 文档：改协议或结构后手动扫 `assets/*.tpl`；命令/挡位文档只写通用机制（键与允许值由 `--gear list` 与 `scripts/lib.sh` 给出）；PROMPT 锚点用 `git log -1 --oneline`；`--doc` 边界与 README 规则见 MEMORY 提炼；审计覆盖参数签名、模板与 examples。
 - 跨项目引用：`--doc` 只修本仓链接；其他项目指向被迁移文档的链接会失效（本次 3178→uno-online 已手工同步）。迁移后需手工扫描同工作区引用。
@@ -78,6 +79,7 @@
 ## 交接记录（只记关键动作，≤10 条）
 > 超出先压卡到 `COMPACT_BACKUP.md`；不写日常细节。
 
+- 2026-12-03 Qoder：0.6.1 升级后 `--probe --live` 复验——S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）；L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行更新；2 个测试会话待 UI 删。
 - 2026-12-03 cc-haha：L110 临时项目实跑通过——计划落 `<临时项目>/plan/<随机名>.md`，默认库无文件，会话存储可按 cwd 编码反查；能力表 cc-haha 行更新为 ✅ S08+L110；临时项目已删。
 - 2026-12-03 zcode：ZCode 4.1.2 重装后 `--probe --live` 复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认 `.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记（注册表 7 条）；能力表 ZCode 行与计划产出行更新；测试残留 `.zcode/plans` 已删并加入 `.gitignore`。
 - 2026-12-03 ZCode/cc-haha：收工交 cc-haha 接力；下一步优先在临时项目验证 cc-haha L110（`plansDirectory` 相对路径）并回填能力表。
@@ -87,5 +89,4 @@
 - 2026-11-24 cc-haha：`--check` C12 改名「probe 待测清零」并注明 🟡 带证据不记 WARN；C13 补「非源仓库默认 SKIP」；DESIGN/README/COMMANDS 的 C 项范围同步到 C01–C15。
 - 2026-11-24 cc-haha：ZCode 已卸载：从 `sync-paths` 移除副本登记（5 条），能力表保留 3.18.0 历史证据并注明重装后按 `--probe` 复验覆盖；下一步不再追旧副本。
 - 2026-11-24 OpenCode：用户调整优先级——Windows 体验维护优先，Ubuntu/Linux 双平台往返降为低优先级；下一步重排为 Windows 回归 / 跨宿主 / ZCode 副本与 cc-haha L110；resume 验证 5/6 副本当前（ZCode 缺失）、doc guard OK；优化计划仍观察；未开工。
-- 2026-11-19 cc-haha：实现密钥扫描门禁：`--save`（add 前）/ `--push`（推送前）扫 `handoff/*.md`，命中只报文件:行:类型、不打印内容；CHECK 增 C15；selftest 增阻断/不泄露/占位符不误报 + 模式矩阵 fixture（52 PASS）。
 <!-- multi-agent-task-handoff: scope=handoff -->
