@@ -511,7 +511,9 @@ if [ "$mode" = save ]; then
   fi
   check_handoff_state "$repo" precommit || die "交接状态未就绪，未暂存、未提交"
   check_secrets "$repo" || die "密钥扫描未通过，未暂存、未提交"
-  sh "$script_dir/selftest.sh" || die "自测失败，未暂存、未提交"
+  if [ "${HANDOFF_SELFTEST_DONE:-}" != 1 ]; then
+    sh "$script_dir/selftest.sh" || die "自测失败，未暂存、未提交"
+  fi
   if [ "$all" = 1 ]; then
     git -C "$repo" add -A || die "git add -A 失败"
   else

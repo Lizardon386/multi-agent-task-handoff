@@ -5,6 +5,11 @@
 
 set -u
 
+# 自测运行期间标记「自测已在进行」，避免 --save 的 precommit 自测再次递归
+# （安装副本不含 handoff/PROMPT.md，嵌套 --save 不会因 PROMPT 过期提前退出）
+HANDOFF_SELFTEST_DONE=1
+export HANDOFF_SELFTEST_DONE
+
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) || exit 1
 repo=$(CDPATH= cd -- "$script_dir/.." && pwd -P) || exit 1
 [ -f "$repo/SKILL.md" ] || { echo "错误: 找不到仓库根（上层缺少 SKILL.md）" >&2; exit 1; }
@@ -35,11 +40,22 @@ if sh -n scripts/handoff.sh scripts/lib.sh install.sh scripts/selftest.sh 2>/dev
 else
   bad "语法: sh -n 失败"
 fi
+if grep -q 'HANDOFF_SELFTEST_DONE' scripts/handoff.sh && grep -q 'export HANDOFF_SELFTEST_DONE' scripts/selftest.sh; then
+  ok "守卫: --save 在自测内不递归"
+else
+  bad "守卫: --save 自测递归守卫缺失"
+fi
 
 # 2. 必需文件
-for f in SKILL.md assets/CHECK.md assets/PROBE.md assets/AGENTS.md.tpl assets/PROJECT_RULES.md.tpl handoff/CONTEXT.md handoff/PROMPT.md; do
+for f in SKILL.md assets/CHECK.md assets/PROBE.md assets/AGENTS.md.tpl assets/PROJECT_RULES.md.tpl handoff/CONTEXT.md; do
   if [ -f "$f" ]; then ok "文件: $f"; else bad "文件缺失: $f"; fi
 done
+# PROMPT 由 --suspend 生成且默认 gitignore，安装副本/新克隆没有属正常（同 CHECK C16）
+if [ -f handoff/PROMPT.md ]; then
+  ok "文件: handoff/PROMPT.md"
+else
+  sk "文件: handoff/PROMPT.md 缺失（安装副本 / 新克隆可接受）"
+fi
 
 # 3. 限额
 n=$(awk 'END{print NR+0}' SKILL.md)
@@ -124,7 +140,16 @@ if tail -1 "$obs_cfg/OBSERVATIONS.md" | grep -q 'x\{201\}'; then bad "observe: �
 
 # 7. 只读命令回归
 if sh scripts/handoff.sh --printpath >/dev/null 2>&1; then ok "命令: --printpath"; else bad "命令: --printpath"; fi
-if sh scripts/handoff.sh --syncall --dryrun >/dev/null 2>&1; then ok "命令: --syncall --dryrun"; else bad "命令: --syncall --dryrun"; fi
+if [ -d .git ]; then
+  if sh scripts/handoff.sh --syncall --dryrun >/dev/null 2>&1; then ok "命令: --syncall --dryrun"; else bad "命令: --syncall --dryrun"; fi
+else
+  sync_out=$(sh scripts/handoff.sh --syncall --dryrun 2>&1); sync_rc=$?
+  if [ "$sync_rc" -eq 1 ] && printf '%s' "$sync_out" | grep -q '源仓库'; then
+    ok "命令: --syncall 非源仓库拒绝"
+  else
+    bad "命令: --syncall 非源仓库 rc=$sync_rc $sync_out"
+  fi
+fi
 sk "命令: --doc --guard 未跑（会写文档，交 --check 人工核对）"
 
 # 8. 模板
@@ -446,25 +471,29 @@ if [ -f "$hskill" ] && command -v git >/dev/null 2>&1; then
   fi
 
   if command -v tar >/dev/null 2>&1; then
-    hx_save=$tmp/hx-save
-    rm -rf "$hx_save"
-    mkdir -p "$hx_save"
-    if (cd "$repo" && tar -cf - --exclude=.git --exclude=.skill-version --exclude=.skill-sync-paths .) | (cd "$hx_save" && tar -xf -) 2>/dev/null \
-      && ( cd "$hx_save" && git init -q -b main && git config user.email test@example.com && git config user.name test && git add -A && git commit -qm init ) >/dev/null 2>&1; then
-      printf '\n- new\n' >> "$hx_save/handoff/CONTEXT.md"
-      before=$(git -C "$hx_save" rev-list --count HEAD 2>/dev/null || echo 0)
-      save_out=$( cd "$hx_save" && sh scripts/handoff.sh --save 2>&1 ); save_rc=$?
-      after=$(git -C "$hx_save" rev-list --count HEAD 2>/dev/null || echo 0)
-      if [ "$save_rc" -eq 1 ] \
-        && printf '%s' "$save_out" | grep -q 'prompt-stale' \
-        && printf '%s' "$save_out" | grep -q '交接状态未就绪，未暂存、未提交' \
-        && [ "$before" = "$after" ]; then
-        ok "边界: --save precommit 旧 PROMPT 阻断且未提交"
+    if [ -f handoff/PROMPT.md ]; then
+      hx_save=$tmp/hx-save
+      rm -rf "$hx_save"
+      mkdir -p "$hx_save"
+      if (cd "$repo" && tar -cf - --exclude=.git --exclude=.skill-version --exclude=.skill-sync-paths .) | (cd "$hx_save" && tar -xf -) 2>/dev/null \
+        && ( cd "$hx_save" && git init -q -b main && git config user.email test@example.com && git config user.name test && git add -A && git commit -qm init ) >/dev/null 2>&1; then
+        printf '\n- new\n' >> "$hx_save/handoff/CONTEXT.md"
+        before=$(git -C "$hx_save" rev-list --count HEAD 2>/dev/null || echo 0)
+        save_out=$( cd "$hx_save" && sh scripts/handoff.sh --save 2>&1 ); save_rc=$?
+        after=$(git -C "$hx_save" rev-list --count HEAD 2>/dev/null || echo 0)
+        if [ "$save_rc" -eq 1 ] \
+          && printf '%s' "$save_out" | grep -q 'prompt-stale' \
+          && printf '%s' "$save_out" | grep -q '交接状态未就绪，未暂存、未提交' \
+          && [ "$before" = "$after" ]; then
+          ok "边界: --save precommit 旧 PROMPT 阻断且未提交"
+        else
+          bad "边界: --save precommit rc=$save_rc before=$before after=$after $save_out"
+        fi
       else
-        bad "边界: --save precommit rc=$save_rc before=$before after=$after $save_out"
+        bad "边界: --save precommit 临时仓初始化失败"
       fi
     else
-      bad "边界: --save precommit 临时仓初始化失败"
+      sk "边界: --save precommit 需 PROMPT，安装副本跳过"
     fi
   else
     sk "边界: --save precommit 无 tar，跳过"
