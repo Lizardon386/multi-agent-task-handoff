@@ -39,8 +39,8 @@
 ## 下一步
 > 只写可执行的 1–3 条；不写愿望或背景。
 
-1. cc-haha L110 临时项目落点：可选 / 手动，在 cc-haha 会话内跑；`plansDirectory: "plan"` 已在主项目验证，不为此启动 GUI 自动化。
-2. 宿主升级后按 `--probe` 复验对应行，不复用旧结论；7 份副本已对齐 `08c09b8`。
+1. cc-haha 接力（当前宿主）：在临时项目跑 L110，确认 `plansDirectory: "plan"` 按项目根落到 `<临时项目>/plan/`；结果回填能力表 cc-haha 行，删临时项目。
+2. 接力后按 `--resume` 必跑项验证；7 份副本已对齐当前 HEAD，宿主升级后按 `--probe` 复验，不复用旧结论。
 3. 低优先级 backlog：Ubuntu/Linux 双平台往返；`plan/golden-squishing-map.md` 剩余三项仍在观察，未触发实施。
 
 ## MEMORY 提炼
@@ -79,6 +79,7 @@
 > 超出先压卡到 `COMPACT_BACKUP.md`；不写日常细节。
 
 - 2026-12-03 zcode：ZCode 4.1.2 重装后 `--probe --live` 复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认 `.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记（注册表 7 条）；能力表 ZCode 行与计划产出行更新；测试残留 `.zcode/plans` 已删并加入 `.gitignore`。
+- 2026-12-03 ZCode/cc-haha：收工交 cc-haha 接力；下一步优先在临时项目验证 cc-haha L110（`plansDirectory` 相对路径）并回填能力表。
 - 2026-12-03 ZCode/Windows：修复 selftest 在安装副本内递归触发 `--save` 自测（`HANDOFF_SELFTEST_DONE` 守卫；PROMPT 缺失改 SKIP；`--syncall` 非源仓库用例）；7 份副本 selftest 73 PASS / 0 FAIL；Windows 回归与 `--check` C01–C16 通过。
 - 2026-12-02 Trae CN：装机并补宿主识别——`lib.sh` / `install.sh` / `handoff.sh` 支持 `--host trae` 与 `TRAE_USER_DATA_DIR` 自动识别；selftest 增 4 项；能力表补 Trae 行（S+L1/L2，5/5）；文档举例与安装提示同步。
 - 2026-11-25 cc-haha：交接状态门禁：新增 `check_handoff_state`（PROMPT 新鲜度/限额/未提交/仓库领先），`--save` 提交前与 `--push` 推送前阻断，`--push --dryrun` 供 `--resume` 只读检查；CHECK 增 C16；selftest 70 PASS（含记录数/缺 PROMPT/save precommit/同提交/60s 容差/100 行边界）；真实复验 3178 FAIL、dsp WARN、KM-office OK。
@@ -87,5 +88,4 @@
 - 2026-11-24 OpenCode：用户调整优先级——Windows 体验维护优先，Ubuntu/Linux 双平台往返降为低优先级；下一步重排为 Windows 回归 / 跨宿主 / ZCode 副本与 cc-haha L110；resume 验证 5/6 副本当前（ZCode 缺失）、doc guard OK；优化计划仍观察；未开工。
 - 2026-11-19 cc-haha：实现密钥扫描门禁：`--save`（add 前）/ `--push`（推送前）扫 `handoff/*.md`，命中只报文件:行:类型、不打印内容；CHECK 增 C15；selftest 增阻断/不泄露/占位符不误报 + 模式矩阵 fixture（52 PASS）。
 - 2026-11-17 cc-haha：能力表填表规则接入 `--probe` §5 / CHECK C05 / SKILL `--probe` 完成定义；均指向 `assets/AGENT_CAPABILITIES.md.tpl` 的归属/写法/时效/行规则。
-- 2026-11-16 cc-haha：`plan/` 默认不提交；5 个 git 项目 `.gitignore` 加 `plan/`；PROJECT_RULES / 模板 / CHECK C14 / selftest 增加「plan/ 已忽略」检查。
 <!-- multi-agent-task-handoff: scope=handoff -->

@@ -160,6 +160,7 @@
 - 2026-11-13 cc-haha：多项目执行 `--doc` / `--suspend`（3178 引用清理、uno-online 迁移与解耦并推送 `a95095f`、uno-webgame 标准迁移并删 AGENTS.md、color-duel / dsp-hal-eval 补标记）；发现跨项目链接随迁移失效并手工同步；协议代码未改。
 
 - 2026-12-03 压卡（ZCode 4.1.2 复验）：搬出 2 条最旧交接记录与 7 条「已完成」流水，CONTEXT 由 93 行压到当前状态。
+  - 交接记录（2026-11-16 cc-haha）：`plan/` 默认不提交；5 个 git 项目 `.gitignore` 加 `plan/`；PROJECT_RULES / 模板 / CHECK C14 / selftest 增加「plan/ 已忽略」检查。
   - 交接记录（2026-11-13 cc-haha x2）：plan/ 计划产出落地（SKILL 压回 150 行、C14/S08/L110/K05）；新增 `scripts/selftest.sh` 机械回归（40 PASS）并接入 `--save` / `--syncall` 门禁；`--save` 同步失败不再推送；阻断路径（save 无提交、syncall 无副本）实测通过。借鉴 agents-md：PROJECT_RULES/模板增「同一问题两次纠正即停」；OBSERVATIONS 表头增「写具体、同类合并、问题消失删除」；脚本内置表头同步。
   - 已完成流水（2026-11-19）：密钥扫描门禁（`--save` add 前 / `--push` 推送前）+ CHECK C15；selftest 覆盖模式矩阵与不泄露断言（52 PASS）；提交 `07879ac` / `28a6010`。
   - 已完成流水（2026-11-16）：`plan/` 默认不提交；5 个 git 项目 `.gitignore` 加 `plan/`（本仓库已提交，其他项目本地配置）；PROJECT_RULES / 模板 / CHECK C14 / selftest 同步。
