@@ -29,6 +29,7 @@
 
 - 已完成：
   - 2026-12-03：ZCode 4.1.2 重装复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认计划库 `<项目>/.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记，注册表 7 条；跨宿主 7 份副本 selftest 全 PASS（73 PASS / 0 FAIL / 3 SKIP）；修复 selftest 在安装副本内递归触发 `--save` 自测（`HANDOFF_SELFTEST_DONE` 守卫，`08c09b8`）；Windows 回归（空格路径、非 git、CRLF、`运行时.bat`、`%APPDATA%`）通过。
+  - 2026-12-03：cc-haha L110 临时项目实跑通过（计划落 `<临时项目>/plan/<随机名>.md`，默认库无文件，会话存储按 cwd 编码可反查）；能力表 cc-haha 计划产出行 ✅ S08+L110。
   - 2026-12-02：Trae CN 宿主识别与安装（`--host trae` / `TRAE_USER_DATA_DIR`；selftest +4；能力表 5/5）。
   - 2026-11-25：交接状态门禁 `check_handoff_state`（PROMPT 新鲜度/限额/未提交/领先）接入 `--save` / `--push`；CHECK 增 C16。
   - 更早：密钥门禁（C15）、`plan/` 落点（C14）、`--observe`、selftest 建立；详细流水见 `COMPACT_BACKUP.md`。
@@ -39,9 +40,8 @@
 ## 下一步
 > 只写可执行的 1–3 条；不写愿望或背景。
 
-1. cc-haha 接力（当前宿主）：在临时项目跑 L110，确认 `plansDirectory: "plan"` 按项目根落到 `<临时项目>/plan/`；结果回填能力表 cc-haha 行，删临时项目。
-2. 接力后按 `--resume` 必跑项验证；7 份副本已对齐当前 HEAD，宿主升级后按 `--probe` 复验，不复用旧结论。
-3. 低优先级 backlog：Ubuntu/Linux 双平台往返；`plan/golden-squishing-map.md` 剩余三项仍在观察，未触发实施。
+1. 按 `--resume` 必跑项验证；7 份副本已对齐当前 HEAD，宿主升级后按 `--probe` 复验，不复用旧结论。
+2. 低优先级 backlog：Ubuntu/Linux 双平台往返；`plan/golden-squishing-map.md` 剩余三项仍在观察，未触发实施。
 
 ## MEMORY 提炼
 
@@ -50,7 +50,7 @@
 - 直接维护：改完跑 `scripts/handoff.sh --save`（提交 + 同步 + 推送重试）；任务收工按 `--suspend` 挡位；衍生挡位统一 `--命令 [--模式 ...]`，默认值放 `[defaults].<命令>`，`--gear` 可改，标题/HELP 写全签名。
 - 功能改动必须实跑测试（正常/非法/边界/安装副本）；修 skill bug 优先结构性根治（脚本守卫、收敛动作/权限面），不靠记忆或追加规则；不加无谓检查。
 - 功能改完跑 `sh scripts/selftest.sh`；`--save` 提交前自动跑，FAIL 不提交；`--syncall` 在首次落后时自测，`--dryrun` 不跑。
-- `--probe` 只实测当前宿主；非当前宿主的探测缺口（如 cc-haha L110）记可选 / 手动或 backlog，不为它启动 GUI 自动化。
+- `--probe` 只实测当前宿主；非当前宿主的探测缺口记可选 / 手动或 backlog，不为它启动 GUI 自动化（用户明确授权时实跑）。
 - `--doc` 边界：只处理布局/标记/迁移造成的链接；`--guard` 只删 `## 文档` 表失效协议行，其余只报告；不重建/还原缺失文档；默认 `[defaults].doc=guard`；内容创建只走 `--doc --init`（只新增）；不默认生成 README（仅 GitHub remote/用户确认）。
 - `--probe --live`：按 `assets/PROBE.md` 固定清单，先出计划、确认一次后跑完 S+L1+L2；L2 未过投递/读回不记 ✅；完成时当前宿主必测格无「待测」。
 - `--post --next`：目标 stopped/completed 不自动唤醒；先给手动卡（打开/继续后重投），不把 queued 当已消费。
@@ -78,6 +78,7 @@
 ## 交接记录（只记关键动作，≤10 条）
 > 超出先压卡到 `COMPACT_BACKUP.md`；不写日常细节。
 
+- 2026-12-03 cc-haha：L110 临时项目实跑通过——计划落 `<临时项目>/plan/<随机名>.md`，默认库无文件，会话存储可按 cwd 编码反查；能力表 cc-haha 行更新为 ✅ S08+L110；临时项目已删。
 - 2026-12-03 zcode：ZCode 4.1.2 重装后 `--probe --live` 复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认 `.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记（注册表 7 条）；能力表 ZCode 行与计划产出行更新；测试残留 `.zcode/plans` 已删并加入 `.gitignore`。
 - 2026-12-03 ZCode/cc-haha：收工交 cc-haha 接力；下一步优先在临时项目验证 cc-haha L110（`plansDirectory` 相对路径）并回填能力表。
 - 2026-12-03 ZCode/Windows：修复 selftest 在安装副本内递归触发 `--save` 自测（`HANDOFF_SELFTEST_DONE` 守卫；PROMPT 缺失改 SKIP；`--syncall` 非源仓库用例）；7 份副本 selftest 73 PASS / 0 FAIL；Windows 回归与 `--check` C01–C16 通过。
@@ -87,5 +88,4 @@
 - 2026-11-24 cc-haha：ZCode 已卸载：从 `sync-paths` 移除副本登记（5 条），能力表保留 3.18.0 历史证据并注明重装后按 `--probe` 复验覆盖；下一步不再追旧副本。
 - 2026-11-24 OpenCode：用户调整优先级——Windows 体验维护优先，Ubuntu/Linux 双平台往返降为低优先级；下一步重排为 Windows 回归 / 跨宿主 / ZCode 副本与 cc-haha L110；resume 验证 5/6 副本当前（ZCode 缺失）、doc guard OK；优化计划仍观察；未开工。
 - 2026-11-19 cc-haha：实现密钥扫描门禁：`--save`（add 前）/ `--push`（推送前）扫 `handoff/*.md`，命中只报文件:行:类型、不打印内容；CHECK 增 C15；selftest 增阻断/不泄露/占位符不误报 + 模式矩阵 fixture（52 PASS）。
-- 2026-11-17 cc-haha：能力表填表规则接入 `--probe` §5 / CHECK C05 / SKILL `--probe` 完成定义；均指向 `assets/AGENT_CAPABILITIES.md.tpl` 的归属/写法/时效/行规则。
 <!-- multi-agent-task-handoff: scope=handoff -->
