@@ -37,7 +37,7 @@
   - 更早：密钥门禁（C15）、`plan/` 落点（C14）、`--observe`、selftest 建立；详细流水见 `COMPACT_BACKUP.md`。
 - 进行中：UI 手动删除 2 个 probe 测试会话（`probe-test-195542` 及其分支）；无代码改动。
 - 在飞文件（勿动）：无。
-- 维护侧优化：selftest 73 PASS / 0 FAIL / 3 SKIP / CHECK C01–C16 / 卡片新鲜度与密钥门禁 / 计划落点；剩余优化项使用率为 0，不实施。
+- 维护侧优化：selftest 75 PASS / 0 FAIL / 1 SKIP / CHECK C01–C16 / 卡片新鲜度与密钥门禁 / 计划落点；剩余优化项使用率为 0，不实施。
 
 ## 下一步
 > 只写可执行的 1–3 条；不写愿望或背景。
