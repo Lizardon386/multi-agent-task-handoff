@@ -1,7 +1,7 @@
 # multi-agent-task-handoff · 压卡备份
 
 > 状态历史、已完成归档与逐条变更，2026-10-28 从 CONTEXT.md 原样搬出；当前状态以 [CONTEXT.md](CONTEXT.md) 为准。
-> 最近更新：2026-12-04
+> 最近更新：2026-12-07
 > V3 起文档迁入 `handoff/`；本文件是历史归档，不复制当前状态。
 
 ## 状态历史
@@ -176,5 +176,8 @@
 
 - 2026-12-04 压卡（OpenCode 2.8.2 复验）：搬出 1 条最旧交接记录。
   - 交接记录（2026-11-24 OpenCode）：用户调整优先级——Windows 体验维护优先，Ubuntu/Linux 双平台往返降为低优先级；下一步重排为 Windows 回归 / 跨宿主 / ZCode 副本与 cc-haha L110；resume 验证 5/6 副本当前（ZCode 缺失）、doc guard OK；优化计划仍观察；未开工。
+
+- 2026-12-07 压卡（坑计数修复）：搬出 1 条最旧交接记录。
+  - 交接记录（2026-11-24 cc-haha）：ZCode 已卸载：从 `sync-paths` 移除副本登记（5 条），能力表保留 3.18.0 历史证据并注明重装后按 `--probe` 复验覆盖；下一步不再追旧副本。
 
 <!-- multi-agent-task-handoff: scope=handoff -->
