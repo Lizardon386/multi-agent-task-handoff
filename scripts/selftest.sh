@@ -64,7 +64,7 @@ n=$(awk 'END{print NR+0}' handoff/CONTEXT.md)
 if [ "$n" -le 100 ]; then ok "CONTEXT 行数: $n"; else bad "CONTEXT 行数: $n > 100"; fi
 n=$(awk '/^## 交接记录/{f=1;next}/^## /{f=0}f&&/^- /{n++}END{print n+0}' handoff/CONTEXT.md)
 if [ "$n" -le 10 ]; then ok "交接记录: $n"; else bad "交接记录: $n > 10"; fi
-n=$(awk '/^## 坑与约束/{f=1;next}/^## /{f=0}f&&/^- /{n++}END{print n+0}' handoff/CONTEXT.md)
+n=$(awk '/^## 坑与约束/{f=1;next}/^## /{f=0}f&&(/^- /||/^[0-9]+\. /){n++}END{print n+0}' handoff/CONTEXT.md)
 if [ "$n" -le 10 ]; then ok "坑与约束: $n"; else bad "坑与约束: $n > 10"; fi
 n=$(awk '/^## 下一步/{f=1;next}/^## /{f=0}f&&/^[0-9]+\. /{n++}END{print n+0}' handoff/CONTEXT.md)
 if [ "$n" -le 3 ]; then ok "下一步: $n"; else bad "下一步: $n > 3"; fi
@@ -370,6 +370,20 @@ if [ -f "$installed_handoff" ] && command -v git >/dev/null 2>&1; then
   touch "$hp/handoff/PROMPT.md"
   out=$(hs_run --push --dryrun); rc=$?
   if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'context-lines' && printf '%s' "$out" | grep -q 'context-pits'; then ok "handoff: 限额 WARN"; else bad "handoff: 限额未报 rc=$rc $out"; fi
+
+  hs_setup limitnum11
+  { printf '# card\n\n## 坑与约束\n'; i=1; while [ "$i" -le 11 ]; do printf '%s\n' "$i. pit $i"; i=$((i+1)); done; } > "$hp/handoff/CONTEXT.md"
+  ( cd "$hp" && git add -A && git commit -qm limitnum11 ) >/dev/null 2>&1
+  touch "$hp/handoff/PROMPT.md"
+  out=$(hs_run --push --dryrun); rc=$?
+  if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'context-pits'; then ok "handoff: 编号坑限额 WARN"; else bad "handoff: 编号坑未报 rc=$rc $out"; fi
+
+  hs_setup limitnum10
+  { printf '# card\n\n## 坑与约束\n'; i=1; while [ "$i" -le 10 ]; do printf '%s\n' "$i. pit $i"; i=$((i+1)); done; } > "$hp/handoff/CONTEXT.md"
+  ( cd "$hp" && git add -A && git commit -qm limitnum10 ) >/dev/null 2>&1
+  touch "$hp/handoff/PROMPT.md"
+  out=$(hs_run --push --dryrun); rc=$?
+  if [ "$rc" -eq 0 ] && ! printf '%s' "$out" | grep -q 'context-pits'; then ok "handoff: 编号坑 10 不误报"; else bad "handoff: 编号坑 10 误报 rc=$rc $out"; fi
 
   hs_setup behind
   if touch -d '2026-01-01 00:00:00' "$hp/handoff/CONTEXT.md" 2>/dev/null \

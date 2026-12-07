@@ -248,7 +248,7 @@ check_handoff_state() {
     printf 'WARN  handoff: context-records  交接记录 %s 条 > 10；建议 --suspend 压卡\n' "$hs_records"
     hs_warn=$((hs_warn + 1))
   fi
-  hs_pits=$(awk '/^## .*(坑|约束)/{f=1;next}/^## /{f=0}f&&/^- /{n++}END{print n+0}' "$hs_ctx")
+  hs_pits=$(awk '/^## .*(坑|约束)/{f=1;next}/^## /{f=0}f&&(/^- /||/^[0-9]+\. /){n++}END{print n+0}' "$hs_ctx")
   if [ "$hs_pits" -gt 10 ]; then
     printf 'WARN  handoff: context-pits  坑/约束 %s 类 > 10；建议 --suspend 归并\n' "$hs_pits"
     hs_warn=$((hs_warn + 1))
