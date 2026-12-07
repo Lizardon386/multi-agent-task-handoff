@@ -35,7 +35,7 @@
   - 2026-12-02：Trae CN 宿主识别与安装（`--host trae` / `TRAE_USER_DATA_DIR`；selftest +4；能力表 5/5）。
   - 2026-11-25：交接状态门禁 `check_handoff_state`（PROMPT 新鲜度/限额/未提交/领先）接入 `--save` / `--push`；CHECK 增 C16。
   - 更早：密钥门禁（C15）、`plan/` 落点（C14）、`--observe`、selftest 建立；详细流水见 `COMPACT_BACKUP.md`。
-- 进行中：UI 手动删除 2 个 probe 测试会话（`probe-test-195542` 及其分支）；无代码改动。
+- 进行中：无。
 - 在飞文件（勿动）：无。
 - 维护侧优化：selftest 77 PASS / 0 FAIL / 1 SKIP / CHECK C01–C16 / 卡片新鲜度与密钥门禁 / 计划落点；剩余优化项使用率为 0，不实施。
 
@@ -81,7 +81,7 @@
 > 超出先压卡到 `COMPACT_BACKUP.md`；不写日常细节。
 
 - 2026-12-04 OpenCode：`--probe --live` 复验（OpenChamber 2.8.2 + OpenCode 2.4.4，PATH CLI、无 managed runtime）——S+L1/L2 全项通过；`session.status`/`messages.directory` 与 `pwd` 一致；memory 改为 `openchamber_memory`（0 条）；plan agent 会话内、无 `plansDirectory`/默认库，L110 协议写 `plan/`；K03 fork 独立；能力表 OpenCode 6 行更新（含计划产出行）；5 个测试会话与临时项目已清。
-- 2026-12-03 Qoder：0.6.1 升级后 `--probe --live` 复验——S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）；L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行更新；2 个测试会话待 UI 删。
+- 2026-12-03 Qoder：0.6.1 升级后 `--probe --live` 复验——S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）；L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行更新；2 个测试会话已由用户在 UI 删除。
 - 2026-12-03 cc-haha：L110 临时项目实跑通过——计划落 `<临时项目>/plan/<随机名>.md`，默认库无文件，会话存储可按 cwd 编码反查；能力表 cc-haha 行更新为 ✅ S08+L110；临时项目已删。
 - 2026-12-03 zcode：ZCode 4.1.2 重装后 `--probe --live` 复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认 `.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记（注册表 7 条）；能力表 ZCode 行与计划产出行更新；测试残留 `.zcode/plans` 已删并加入 `.gitignore`。
 - 2026-12-03 ZCode/cc-haha：收工交 cc-haha 接力；下一步优先在临时项目验证 cc-haha L110（`plansDirectory` 相对路径）并回填能力表。
