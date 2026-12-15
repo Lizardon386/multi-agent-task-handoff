@@ -247,7 +247,7 @@ mkdir -p "$target" || die "创建目录失败: $target"
 if [ "$is_git" = 1 ]; then
   git -C "$repo" archive HEAD | tar -x -C "$target" || die "解包失败: $target"
 else
-  ( cd "$repo" && tar -cf - --exclude=.git --exclude=.skill-sync-paths --exclude=.skill-version . ) | tar -xf - -C "$target" || die "复制失败: $target"
+  ( cd "$repo" && tar -cf - --exclude=.git --exclude=.skill-sync-paths --exclude=.skill-version --exclude=.skill-manifest . ) | tar -xf - -C "$target" || die "复制失败: $target"
 fi
 [ -f "$target/SKILL.md" ] || die "安装后缺少 SKILL.md: $target"
 
@@ -257,7 +257,7 @@ trap 'rm -f "$exp" "$act"' EXIT
 if [ "$is_git" = 1 ]; then
   git -C "$repo" -c core.quotePath=false ls-tree -r --name-only HEAD | sort > "$exp"
 else
-  ( cd "$repo" && find . -type f ! -path './.git/*' ! -name '.git' ! -name '.skill-sync-paths' ! -name '.skill-version' | sed 's|^\./||' | sort ) > "$exp"
+  ( cd "$repo" && find . -type f ! -path './.git/*' ! -name '.git' ! -name '.skill-sync-paths' ! -name '.skill-version' ! -name '.skill-manifest' | sed 's|^\./||' | sort ) > "$exp"
 fi
 ( cd "$target" && find . -type f ! -name .skill-version ! -name .skill-manifest | sed 's|^\./||' | sort ) > "$act"
 if ! diff -u "$exp" "$act" >/dev/null; then
