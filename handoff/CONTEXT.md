@@ -28,7 +28,7 @@
 > 只写当前状态与在飞文件；已完成项压缩为结果，逐版本流水搬入 `COMPACT_BACKUP.md`；推送状态以 `git status -sb` 为准。
 
 - 已完成：
-  - 2026-12-15：借鉴 Hindsight 收敛（P1–P5）——卡片证据锚点 / ×N / 推断标记；selftest 增派生文档漂移自测（HELP/CHECK/gear/模板）；密钥扫描扩到带 scope 标记文档 + 卡片不授权；安装副本 `.skill-manifest` 与覆盖前备份到 `$AGENT_CONFIG/backups/`；`--observe R` 返工信号；selftest 91 PASS / 0 FAIL / 1 SKIP。
+  - 2026-12-15：借鉴 Hindsight 收敛（P1–P5）——卡片证据锚点 / ×N / 推断标记；selftest 增派生文档漂移自测（HELP/CHECK/gear/模板）；密钥扫描扩到带 scope 标记文档 + 卡片不授权；安装副本 `.skill-manifest` 与覆盖前备份到 `$AGENT_CONFIG/backups/`；`--observe R` 返工信号；selftest 91 PASS / 0 FAIL / 1 SKIP；观察点表、文档头日期与工作区 PROJECT_RULES 同步。
   - 2026-12-07：修复坑计数盲区（`handoff.sh` / `selftest.sh` 同时接受 `- ` 与 `1. ` 顶层条目）；新增 11 条编号坑 WARN / 10 条编号坑不误报两条 selftest，全量 77 PASS / 0 FAIL / 1 SKIP；Qoder 2 个 probe 测试会话已由用户 UI 删除。
   - 2026-12-04：OpenCode `--probe --live` 复验（OpenChamber 2.8.2 + OpenCode 2.4.4，PATH CLI、无 managed runtime）：S+L1/L2 全项通过，L103/L104/L105/L106/L107/L109/L110 均过；`session.status`/`messages.directory` 与 `pwd` 一致（旧滞后修复）；memory 改为 `openchamber_memory` 工具（0 条）；plan agent 会话内计划不落文件、无 `plansDirectory`/默认库，L110 协议写 `plan/`；K03 fork 独立；能力表 OpenCode 6 行更新（含新增计划产出行）。
   - 2026-12-03：Qoder 0.6.1（stable dcbbc67）`--probe --live` 复验：S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）、L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行已更新。
@@ -45,7 +45,7 @@
 > 只写可执行的 1–3 条；不写愿望或背景。
 
 1. 其他宿主升级后按 `--probe` 复验，不复用旧结论；OpenCode 2.8.2 / OpenCode 2.4.4 已于 2026-12-04 复验。
-2. 低优先级 backlog：Ubuntu/Linux 双平台往返；`plan/golden-squishing-map.md` 剩余三项仍在观察，未触发实施。
+2. 低优先级 backlog：Ubuntu/Linux 双平台往返；`plan/golden-squishing-map.md` 稳定期观察点持续观察（新增证据锚点、密钥扩面误报、副本备份、R 信号），未触发实施。
 
 ## MEMORY 提炼
 
@@ -82,7 +82,7 @@
 ## 交接记录（只记关键动作，≤10 条）
 > 超出先压卡到 `COMPACT_BACKUP.md`；不写日常细节。
 
-- 2026-12-15 OpenCode：借鉴 Hindsight 收敛（P1 卡片证据锚点/×N/推断标记；P2 selftest 派生文档漂移自测；P3 密钥扫描扩面到带 scope 标记文档 + 卡片不授权；P4 安装副本 `.skill-manifest` 与覆盖前备份；P5 `--observe R` 返工信号）；selftest 91 PASS / 0 FAIL / 1 SKIP；文档同步 SKILL/README/DESIGN/COMMANDS/CHECK/HELP/PROBE/templates；安装副本内 selftest 复验补修 `install.sh` 非 git 源/校验排除 `.skill-manifest`（`b9089d4`）。
+- 2026-12-15 OpenCode：借鉴 Hindsight 收敛（P1 卡片证据锚点/×N/推断标记；P2 selftest 派生文档漂移自测；P3 密钥扫描扩面到带 scope 标记文档 + 卡片不授权；P4 安装副本 `.skill-manifest` 与覆盖前备份；P5 `--observe R` 返工信号）；selftest 91 PASS / 0 FAIL / 1 SKIP；文档同步 SKILL/README/DESIGN/COMMANDS/CHECK/HELP/PROBE/templates；安装副本内 selftest 复验补修 `install.sh` 非 git 源/校验排除 `.skill-manifest`（`b9089d4`）；观察点表/文档头日期/PROJECT_RULES 同步。
 - 2026-12-07 OpenCode：修复坑计数盲区——`scripts/handoff.sh` / `scripts/selftest.sh` 的「坑与约束」计数同时接受 `- ` 与 `1. ` 顶层条目；新增 11 条编号坑 WARN / 10 条编号坑不误报两条 selftest；全量 77 PASS / 0 FAIL / 1 SKIP；提交 `8d4a4b8`；Qoder 2 个 probe 测试会话已由用户 UI 删除（`17cd1f2`）。
 - 2026-12-04 OpenCode：`--probe --live` 复验（OpenChamber 2.8.2 + OpenCode 2.4.4，PATH CLI、无 managed runtime）——S+L1/L2 全项通过；`session.status`/`messages.directory` 与 `pwd` 一致；memory 改为 `openchamber_memory`（0 条）；plan agent 会话内、无 `plansDirectory`/默认库，L110 协议写 `plan/`；K03 fork 独立；能力表 OpenCode 6 行更新（含计划产出行）；5 个测试会话与临时项目已清。
 - 2026-12-03 Qoder：0.6.1 升级后 `--probe --live` 复验——S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）；L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行更新；2 个测试会话已由用户在 UI 删除。

@@ -3,7 +3,7 @@
 > 用途：固定 `--probe` 的测试矩阵，保证不同 agent 覆盖一致、不反复确认、未测项显式化。
 > 读取方：agent；`--probe` 默认挡位读 `config.toml` 的 `[defaults].probe`（static / live）。
 > 规则：static 只填 S 项；live 跑 S + L1 + L2。K 项只核对版本/日期，不重复破坏性操作。
-> 最近更新：2026-11-12
+> 最近更新：2026-12-15
 
 ## 运行信息
 

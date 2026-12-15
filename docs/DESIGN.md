@@ -308,6 +308,7 @@ multi-agent-task-handoff/
 | `config.toml` | 用户/机器偏好 | `$AGENT_CONFIG/` |
 | `AGENT_CAPABILITIES.md` | 各宿主能力实测缓存 | `$AGENT_CONFIG/` |
 | `sync-paths` | 本机安装目录注册表 | `$AGENT_CONFIG/` |
+| `backups/` | 安装副本本地改动备份（不自动清理） | `$AGENT_CONFIG/` |
 | `PROJECT_RULES.md` / `AGENTS.md` | 工作区跨任务规则与入口指针 | 工作区根 |
 | `handoff/*` | 任务状态 | 项目目录 |
 
