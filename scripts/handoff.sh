@@ -47,7 +47,7 @@ usage() {
                    默认挡位读 config.toml 的 [defaults].doc（guard）
                    --guard 维护已有文档：只删 ## 文档 表中的失效协议行，其余只报告
                    --init 由 agent 显式创建，脚本不写内容
-  --observe <L2|L3> <事件>
+  --observe <L2|L3|R> <事件>
                    记录一条使用观察；[defaults].observe=off 时跳过
                    写入 $AGENT_CONFIG/OBSERVATIONS.md（不存在则建表头）
   -h, --help       显示本表
@@ -75,7 +75,7 @@ while [ $# -gt 0 ]; do
     --save) [ -z "$mode" ] || usage_die "一次只用一个命令"; mode=save ;;
     --gear) [ -z "$mode" ] || usage_die "一次只用一个命令"; [ $# -ge 2 ] || usage_die "--gear 需要一个值"; gear_arg=$2; mode=gear; shift ;;
     --gear=*) [ -z "$mode" ] || usage_die "一次只用一个命令"; gear_arg=${1#*=}; mode=gear ;;
-    --observe) [ -z "$mode" ] || usage_die "一次只用一个命令"; [ $# -ge 3 ] || usage_die "--observe 需要 <L2|L3> 和 <事件>"; observe_level=$2; observe_event=$3; mode=observe; shift 2 ;;
+    --observe) [ -z "$mode" ] || usage_die "一次只用一个命令"; [ $# -ge 3 ] || usage_die "--observe 需要 <L2|L3|R> 和 <事件>"; observe_level=$2; observe_event=$3; mode=observe; shift 2 ;;
     --all) all=1 ;;
     -m|--message) [ $# -ge 2 ] || usage_die "-m/--message 需要一个值"; message=$2; shift ;;
     --message=*) message=${1#*=} ;;
@@ -181,16 +181,19 @@ repair_doc_tables() {
   done
 }
 
-# 密钥扫描：只扫 handoff/*.md；命中只报文件:行:类型，不打印内容。
-# 返回 0 干净 / 1 命中。
+# 密钥扫描：扫 handoff/*.md 与末行带 scope 标记的 README.md / docs/**/*.md / plan/**/*.md；
+# 命中只报文件:行:类型，不打印内容。返回 0 干净 / 1 命中。
 check_secrets() {
-  scan_dir=$1
+  cs_dir=$1
   found=0
-  for f in "$scan_dir"/handoff/*.md; do
-    [ -f "$f" ] || continue
-    rel=${f#"$scan_dir"/}
-    hits=$(grep -nE 'sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(password|passwd|secret|token|api[_-]?key|access[_-]?key)[[:space:]]*[:=][[:space:]]*["'\'']?[^[:space:]"'\'']{8,}' "$f" 2>/dev/null || true)
-    [ -n "$hits" ] || continue
+  cs_marked() {
+    tail -n 1 "$1" 2>/dev/null | grep -q 'multi-agent-task-handoff: scope='
+  }
+  cs_scan_file() {
+    cs_f=$1
+    cs_rel=${cs_f#"$cs_dir"/}
+    hits=$(grep -nE 'sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(password|passwd|secret|token|api[_-]?key|access[_-]?key)[[:space:]]*[:=][[:space:]]*["'\'']?[^[:space:]"'\'']{8,}' "$cs_f" 2>/dev/null || true)
+    [ -n "$hits" ] || return 0
     while IFS= read -r hit; do
       [ -n "$hit" ] || continue
       case "$hit" in
@@ -205,12 +208,31 @@ check_secrets() {
         *AKIA*) kind=aws_key ;;
         *'PRIVATE KEY'*) kind=private_key ;;
       esac
-      printf 'FAIL  %s:%s secret:%s\n' "$rel" "$ln" "$kind"
+      printf 'FAIL  %s:%s secret:%s\n' "$cs_rel" "$ln" "$kind"
       found=1
     done <<EOF
 $hits
 EOF
+  }
+  cs_walk() {
+    cs_d=$1
+    [ -d "$cs_d" ] || return 0
+    for cs_f in "$cs_d"/*; do
+      [ -e "$cs_f" ] || continue
+      if [ -d "$cs_f" ]; then cs_walk "$cs_f"; continue; fi
+      case "$cs_f" in *.md) ;; *) continue ;; esac
+      if cs_marked "$cs_f"; then cs_scan_file "$cs_f"; fi
+    done
+  }
+  for f in "$cs_dir"/handoff/*.md; do
+    [ -f "$f" ] || continue
+    cs_scan_file "$f"
   done
+  if [ -f "$cs_dir/README.md" ] && cs_marked "$cs_dir/README.md"; then
+    cs_scan_file "$cs_dir/README.md"
+  fi
+  cs_walk "$cs_dir/docs"
+  cs_walk "$cs_dir/plan"
   return "$found"
 }
 
@@ -409,8 +431,8 @@ fi
 
 if [ "$mode" = observe ]; then
   case "$observe_level" in
-    L2|L3) ;;
-    *) usage_die "--observe 等级只支持 L2 / L3" ;;
+    L2|L3|R) ;;
+    *) usage_die "--observe 等级只支持 L2 / L3 / R" ;;
   esac
   [ -n "$observe_event" ] || usage_die "--observe 事件不能为空"
   config_dir=$(agent_config_dir)
@@ -433,8 +455,8 @@ if [ "$mode" = observe ]; then
     cat > "$obs_file" <<'EOF'
 # multi-agent-task-handoff · 使用观察记录
 
-> 用途：记录本机各项目使用该 skill 时的真实异常，供维护会话评估优化计划。
-> 写入：协议命令出现 L2/L3 异常且 `[defaults].observe` 未关闭时由 agent 调用 `--observe` 追加。
+> 用途：记录本机各项目使用该 skill 时的真实异常或交接返工信号，供维护会话评估优化计划。
+> 写入：协议命令出现 L2/L3 异常或 R 返工信号且 `[defaults].observe` 未关闭时由 agent 调用 `--observe` 追加。
 > 写入要求：事件写「触发条件 + 实际结果」；同类合并，问题消失后删除旧条目。
 > 读取：维护会话（skill 源仓库）在评估计划时读取；本文件不随项目仓库、不随换机迁移。
 > 隐私：只记项目目录名 / 宿主 / 事件，不记完整路径、会话 ID、凭据。
@@ -443,6 +465,7 @@ if [ "$mode" = observe ]; then
 
 - **L2**：实际使用事件（交接 / 检查中出现异常，未造成返工）；同类累计 2 次触发计划评估。
 - **L3**：造成返工或损失；直接触发计划评估。
+- **R**：交接返工信号（接手首轮因卡片缺项/错误额外追问用户、回看会话或返工）；同类合并；不记正常按需读文档。
 - L1（静态代码 / 文档演进）不记入本文件，留在项目 memory。
 
 ## 记录

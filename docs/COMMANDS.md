@@ -25,7 +25,7 @@
 | `--suspend [--local \| --commit \| --push]` | 收工：压卡、写 CONTEXT、生成 PROMPT、对齐副本 | `[defaults].suspend`，默认 `local` |
 | `--post <message> [--new \| --next <ID \| 会话名>]` | 热交接：把消息投给另一个会话 | `[defaults].post`，默认 `new` |
 | `--doc [--guard \| --init] [--target DIR]` | 文档整理：布局、标记、迁移；guard 维护/删失效行，init 只新增 | `[defaults].doc`，默认 `guard` |
-| `--observe <L2\|L3> <事件>` | 记录一条 skill 使用观察（脚本层） | `[defaults].observe`，默认 `on` |
+| `--observe <L2\|L3\|R> <事件>` | 记录一条 skill 使用观察（脚本层） | `[defaults].observe`，默认 `on` |
 | `--check` | 按 `assets/CHECK.md` C01–C16 只读体检 | — |
 | `--fix` | 同一清单 + 修可修项 | — |
 | `--probe [--static \| --live]` | 摸底宿主能力并更新能力表 | `[defaults].probe`，默认 `static` |
@@ -132,19 +132,19 @@
 - 边界：值/键不在白名单时报错且不修改文件；配置文件不存在时报错，不自动创建。
 - 常见错误：拼错键/值、在未安装配置的机器上直接写；先跑 `install.sh` 或 `--gear list`。
 
-## --observe <L2|L3> <事件>
+## --observe <L2|L3|R> <事件>
 > 只说明自动观察记录的写入与开关。
 
-- 语法：`--observe L2 "<事件>"`，等级只支持 `L2` / `L3`。
+- 语法：`--observe L2 "<事件>"`，等级只支持 `L2` / `L3` / `R`；R 为交接返工信号（接手首轮因卡片缺项/错误额外追问、回看会话或返工）。
 - 行为：读取 `[defaults].observe`（缺省 `on`）；`on` 时追加一行到 `$AGENT_CONFIG/OBSERVATIONS.md`（不存在则建表头）；`off` 时跳过。
-- 触发：协议命令（`--resume` / `--suspend` / `--check` / `--fix` / `--post` / `--probe`）出现 L2/L3 异常时由 agent 调用；不装钩子、不自动采集。
-- 边界：只记 skill 自身缺陷/异常，不记环境故障、宿主限制或用户操作错误；不记完整路径、会话 ID、凭据。
+- 触发：协议命令（`--resume` / `--suspend` / `--check` / `--fix` / `--post` / `--probe`）出现 L2/L3 异常或 R 返工信号时由 agent 调用；不装钩子、不自动采集。
+- 边界：L2/L3 只记 skill 自身缺陷/异常，不记环境故障、宿主限制或用户操作错误；R 只记交接返工信号（正常按需读文档不算）；不记完整路径、会话 ID、凭据。
 - 常见错误：等级写成 L1/L4、事件为空、把普通 WARN 当 L2；按 SKILL 的等级定义判断。
 
 ## --save [--all] [-m MSG] [--retries N] [--delay S]
 > 只说明提交前自测、同步与推送顺序。
 
-- 行为：有改动时先检查卡片新鲜度（PROMPT 不早于 CONTEXT、限额），再扫描 `handoff/*.md` 密钥，再跑 `scripts/selftest.sh`；任一 FAIL 不暂存、不提交。通过后提交、同步副本、推送（网络错误重试 3 次 / 3 秒）。
+- 行为：有改动时先检查卡片新鲜度（PROMPT 不早于 CONTEXT、限额），再扫描协议文档（`handoff/*.md` 与带 `scope` 标记文档）密钥，再跑 `scripts/selftest.sh`；任一 FAIL 不暂存、不提交。通过后提交、同步副本、推送（网络错误重试 3 次 / 3 秒）。
 - 边界：同步失败不推送，提交留在本地；默认只提交已跟踪修改，`--all` 含新文件；`--syncall` 在第一次遇到落后副本时跑同一自测，`--dryrun` 不跑。
 - 常见错误：selftest FAIL（先修）、`sync-paths` 缺失、无上游分支。
 
@@ -152,7 +152,7 @@
 > 只说明推送前检查与 dryrun。
 
 - 语法：`--push [--dryrun] [--retries N] [--delay S]`；脚本层命令。
-- 行为：推送前检查 handoff 卡片新鲜度、限额与提交一致性，并扫描 `handoff/*.md` 密钥；任一 FAIL 不推送。
+- 行为：推送前检查 handoff 卡片新鲜度、限额与提交一致性，并扫描协议文档（`handoff/*.md` 与带 `scope` 标记文档）密钥；任一 FAIL 不推送。
 - `--dryrun`：只检查、不推送，不要求上游；非 git 项目也可用（只检查卡片与密钥）。
 - 边界：上游缺失仍报错（dryrun 除外）；只重试网络错误；认证/非快进立即失败。
 - 常见错误：PROMPT 早于 CONTEXT、CONTEXT 未提交、卡片超限；先 `--suspend` 重建/压卡。

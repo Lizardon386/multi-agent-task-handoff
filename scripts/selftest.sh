@@ -70,11 +70,57 @@ n=$(awk '/^## 下一步/{f=1;next}/^## /{f=0}f&&/^[0-9]+\. /{n++}END{print n+0}'
 if [ "$n" -le 3 ]; then ok "下一步: $n"; else bad "下一步: $n > 3"; fi
 
 # 4. 引用一致性
-if grep -q 'C01.*C16' SKILL.md && grep -q 'C16' assets/CHECK.md; then
-  ok "引用: C01–C16 在 CHECK"
+help_flags=$(grep -oE -- '--[a-z][a-z0-9-]*' assets/HELP.txt | sort -u)
+doc_flags=$(grep -oE -- '--[a-z][a-z0-9-]*' docs/COMMANDS.md | sort -u)
+help_cmds=$(grep -E '脚本直接支持' assets/HELP.txt | grep -oE -- '--[a-z][a-z0-9-]*' | sort -u)
+doc_cmds=$(grep -E '脚本层直接支持' docs/COMMANDS.md | sed 's/；.*//' | grep -oE -- '--[a-z][a-z0-9-]*' | sort -u)
+script_cmds=$(grep -oE 'mode=[a-z]+' scripts/handoff.sh | sed 's/^mode=/--/' | sort -u)
+if [ -n "$help_flags" ] && [ "$help_flags" = "$doc_flags" ] && [ "$help_cmds" = "$doc_cmds" ] && [ "$help_cmds" = "$script_cmds" ]; then
+  ok "引用: HELP 旗标与脚本一致"
 else
-  bad "引用: SKILL 的 C16 与 CHECK 不一致"
+  bad "引用: HELP / COMMANDS / 脚本旗标面不一致"
 fi
+if [ -n "$help_cmds" ]; then
+  sub_ok=1
+  for f in --guard --init --target --host --dryrun --all --retries --delay --help; do
+    if ! grep -q -- "$f" assets/HELP.txt || ! grep -q -- "$f" scripts/handoff.sh; then sub_ok=0; fi
+  done
+  if [ "$sub_ok" = 1 ]; then ok "引用: HELP 子参数与脚本一致"; else bad "引用: HELP 子参数与脚本不一致"; fi
+else
+  bad "引用: 未解析到 HELP 脚本命令"
+fi
+check_ids=$(grep -oE '^[|] C[0-9][0-9] ' assets/CHECK.md | grep -oE 'C[0-9][0-9]')
+check_exp=$(awk 'BEGIN{for(i=1;i<=16;i++) printf "C%02d\n", i}')
+if [ "$check_ids" = "$check_exp" ] && grep -q 'C01–C16' SKILL.md && grep -q 'C01–C16' docs/COMMANDS.md && grep -q 'C01–C16' README.md && grep -q 'C01–C16' docs/DESIGN.md; then
+  ok "引用: CHECK 项 C01–C16 连续且一致"
+else
+  bad "引用: CHECK 项与文档叙述不一致"
+fi
+gear_ok=1
+gear_list_out=$(sh scripts/handoff.sh --gear list 2>/dev/null || true)
+for k in $(printf '%s\n' "$gear_list_out" | awk 'NF{print $1}'); do
+  line=$(printf '%s\n' "$gear_list_out" | awk -v k="$k" '$1==k')
+  gdef=$(printf '%s\n' "$line" | sed -n 's/.*default=\([^ ]*\).*/\1/p')
+  gallow=$(printf '%s\n' "$line" | sed -n 's/.*allowed=//p' | tr ' ' '|')
+  tdef=$(sed -n "s/^$k[[:space:]]*=[[:space:]]*\"\([^\"]*\)\".*/\1/p" assets/config.toml.tpl | head -n 1)
+  if [ -z "$gdef" ] || [ "$gdef" != "$tdef" ] || [ -z "$gallow" ] || ! grep -qF "$k=$gallow" docs/COMMANDS.md; then
+    gear_ok=0
+  fi
+done
+if [ "$gear_ok" = 1 ] && [ -n "$gear_list_out" ]; then
+  ok "引用: gear 默认值与允许值与文档一致"
+else
+  bad "引用: gear 默认值/允许值与 config.toml.tpl 或 COMMANDS 不一致"
+fi
+tpl_ok=1
+for pair in README.md.tpl:root DESIGN.md.tpl:docs COMMANDS.md.tpl:docs CONTEXT.md.tpl:handoff PROMPT.md.tpl:handoff; do
+  f=assets/${pair%:*}; sc=${pair#*:}
+  case "$(tail -n 1 "$f")" in
+    *"multi-agent-task-handoff: scope=$sc"*) ;;
+    *) tpl_ok=0 ;;
+  esac
+done
+if [ "$tpl_ok" = 1 ]; then ok "引用: 模板 scope 末行一致"; else bad "引用: 模板 scope 末行不一致"; fi
 if grep -q 'S08' SKILL.md && grep -q 'S08' assets/PROBE.md && grep -q 'L110' SKILL.md && grep -q 'L110' assets/PROBE.md; then
   ok "引用: S08 / L110 在 PROBE"
 else
@@ -137,6 +183,12 @@ if tail -1 "$obs_cfg/OBSERVATIONS.md" | grep -q "$(printf '\r')"; then bad "obse
 long=$(awk 'BEGIN{s="";for(i=0;i<250;i++)s=s"x";print s}')
 AGENT_CONFIG="$obs_cfg" sh scripts/handoff.sh --observe L2 "$long" >/dev/null 2>&1
 if tail -1 "$obs_cfg/OBSERVATIONS.md" | grep -q 'x\{201\}'; then bad "observe: 未截断到 200"; else ok "observe: 截断到 200"; fi
+AGENT_CONFIG="$obs_cfg" sh scripts/handoff.sh --observe R "probe 返工" >/dev/null 2>&1
+if grep -q '\*\*R\*\*' "$obs_cfg/OBSERVATIONS.md" && tail -n 1 "$obs_cfg/OBSERVATIONS.md" | grep -q '| R | probe 返工 |'; then
+  ok "observe: R 接受并写入"
+else
+  bad "observe: R 未写入或表头缺 R"
+fi
 
 # 7. 只读命令回归
 if sh scripts/handoff.sh --printpath >/dev/null 2>&1; then ok "命令: --printpath"; else bad "命令: --printpath"; fi
@@ -153,10 +205,12 @@ fi
 sk "命令: --doc --guard 未跑（会写文档，交 --check 人工核对）"
 
 # 8. 模板
-if grep -nE 'D:\\|C:\\|Users/TS|Qoder|ZCode|OpenCode|WorkBuddy|Claude' assets/AGENTS.md.tpl assets/PROJECT_RULES.md.tpl >/dev/null 2>&1; then
-  bad "模板: AGENTS / PROJECT_RULES 含本机路径或宿主名"
+if grep -nE 'D:\\|C:\\|Users/TS|Qoder|ZCode|OpenCode|WorkBuddy|Claude' \
+  assets/AGENTS.md.tpl assets/PROJECT_RULES.md.tpl assets/README.md.tpl assets/DESIGN.md.tpl \
+  assets/COMMANDS.md.tpl assets/CONTEXT.md.tpl assets/PROMPT.md.tpl assets/examples/* >/dev/null 2>&1; then
+  bad "模板: 项目模板含本机路径或宿主名"
 else
-  ok "模板: AGENTS / PROJECT_RULES 通用"
+  ok "模板: 项目模板通用"
 fi
 if grep -nE 'scripts/handoff\.sh|(^|[^a-z-])--doc|--probe|--post|--gear' \
   assets/README.md.tpl assets/DESIGN.md.tpl assets/COMMANDS.md.tpl assets/CONTEXT.md.tpl assets/PROMPT.md.tpl >/dev/null 2>&1; then
@@ -233,6 +287,51 @@ else
   sk "副本: 无 tar，跳过"
 fi
 
+# 9.5 安装副本覆盖前备份（.skill-manifest / backups）
+if [ -d "$tmp/src" ] && command -v tar >/dev/null 2>&1; then
+  bkcfg=$tmp/bkcfg
+  mkdir -p "$bkcfg"
+  bktarget=$tmp/bkskills/multi-agent-task-handoff
+  bk_install() {
+    AGENT_CONFIG="$bkcfg" sh "$tmp/src/install.sh" --target "$bktarget" --noregister "$@" 2>&1
+  }
+  bk_install >/dev/null 2>&1
+  bk_out=$(bk_install); bk_rc=$?
+  if [ "$bk_rc" -eq 0 ] && [ ! -d "$bkcfg/backups" ] && ! printf '%s' "$bk_out" | grep -q '已备份本地改动'; then
+    ok "副本备份: 未改动重装不备份"
+  else
+    bad "副本备份: 未改动重装产生备份或失败 rc=$bk_rc"
+  fi
+  printf '\n<!-- local edit -->\n' >> "$bktarget/SKILL.md"
+  bk_out=$(bk_install); bk_rc=$?
+  bk_dir=$(printf '%s\n' "$bk_out" | sed -n 's/^备份: 已备份本地改动 -> //p' | head -n 1)
+  if [ "$bk_rc" -eq 0 ] && [ -n "$bk_dir" ] && [ -f "$bk_dir/SKILL.md" ] \
+    && grep -q 'local edit' "$bk_dir/SKILL.md" && ! grep -q 'local edit' "$bktarget/SKILL.md"; then
+    ok "副本备份: 改动文件重装前备份"
+  else
+    bad "副本备份: 改动文件重装未备份 rc=$bk_rc"
+  fi
+  printf 'note\n' > "$bktarget/local-note.txt"
+  bk_out=$(bk_install); bk_rc=$?
+  bk_dir=$(printf '%s\n' "$bk_out" | sed -n 's/^备份: 已备份本地改动 -> //p' | tail -n 1)
+  if [ "$bk_rc" -eq 0 ] && [ -n "$bk_dir" ] && [ -f "$bk_dir/local-note.txt" ] && [ ! -e "$bktarget/local-note.txt" ]; then
+    ok "副本备份: 多余文件触发备份"
+  else
+    bad "副本备份: 多余文件未备份 rc=$bk_rc"
+  fi
+  bk_before=$(ls -1 "$bkcfg/backups" 2>/dev/null | wc -l | tr -d ' ')
+  printf 'note2\n' > "$bktarget/local-note2.txt"
+  bk_out=$(bk_install --dryrun); bk_rc=$?
+  bk_after=$(ls -1 "$bkcfg/backups" 2>/dev/null | wc -l | tr -d ' ')
+  if [ "$bk_rc" -eq 0 ] && [ "$bk_before" = "$bk_after" ] && printf '%s' "$bk_out" | grep -q '本地改动: 有'; then
+    ok "副本备份: dryrun 不写备份"
+  else
+    bad "副本备份: dryrun 异常 rc=$bk_rc before=$bk_before after=$bk_after"
+  fi
+else
+  sk "副本备份: 无 tar 或副本源，跳过"
+fi
+
 # 10. 真实观察文件未被污染
 if [ -n "$real_obs_before" ]; then
   real_obs_after=$(awk 'END{print NR+0}' "$real_cfg/OBSERVATIONS.md")
@@ -294,6 +393,50 @@ if command -v git >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
     else
       bad "密钥门禁: 占位符被误报"
     fi
+    mkdir -p "$sec/docs" "$sec/plan"
+    printf 'secret = "sk-abcdefghijklmnopqrstuvwx"\n\n<!-- multi-agent-task-handoff: scope=docs -->\n' > "$sec/docs/zz-sec-doc.md"
+    sec_doc_out=$( cd "$sec" && sh scripts/handoff.sh --push --dryrun 2>&1 ); sec_doc_rc=$?
+    if [ "$sec_doc_rc" -eq 1 ] && printf '%s' "$sec_doc_out" | grep -q 'docs/zz-sec-doc.md:' \
+      && printf '%s' "$sec_doc_out" | grep -q 'secret:api_key' \
+      && ! printf '%s' "$sec_doc_out" | grep -q 'sk-abcdefghijklmnopqrstuvwx'; then
+      ok "密钥门禁: 带标记 docs 阻断不泄露"
+    else
+      bad "密钥门禁: 带标记 docs 未阻断或泄露 rc=$sec_doc_rc"
+    fi
+    rm -f "$sec/docs/zz-sec-doc.md"
+    printf 'token: ghp_abcdefghijklmnopqrstuvwxyz0123456789\n<!-- multi-agent-task-handoff: scope=plan -->\n' > "$sec/plan/zz-sec-plan.md"
+    sec_plan_out=$( cd "$sec" && sh scripts/handoff.sh --push --dryrun 2>&1 ); sec_plan_rc=$?
+    if [ "$sec_plan_rc" -eq 1 ] && printf '%s' "$sec_plan_out" | grep -q 'plan/zz-sec-plan.md:' \
+      && printf '%s' "$sec_plan_out" | grep -q 'secret:github_token'; then
+      ok "密钥门禁: 带标记 plan 阻断"
+    else
+      bad "密钥门禁: 带标记 plan 未阻断 rc=$sec_plan_rc"
+    fi
+    rm -f "$sec/plan/zz-sec-plan.md"
+    cp "$sec/README.md" "$tmp/sec-readme.bak"
+    printf 'token: sk-abcdefghijklmnopqrstuvwx\n<!-- multi-agent-task-handoff: scope=root -->\n' >> "$sec/README.md"
+    sec_readme_out=$( cd "$sec" && sh scripts/handoff.sh --push --dryrun 2>&1 ); sec_readme_rc=$?
+    if [ "$sec_readme_rc" -eq 1 ] && printf '%s' "$sec_readme_out" | grep -q 'README.md:' \
+      && printf '%s' "$sec_readme_out" | grep -q 'secret:api_key'; then
+      ok "密钥门禁: 带标记 README 阻断"
+    else
+      bad "密钥门禁: 带标记 README 未阻断 rc=$sec_readme_rc"
+    fi
+    cp "$tmp/sec-readme.bak" "$sec/README.md"
+    printf 'secret = "sk-abcdefghijklmnopqrstuvwx"\n' > "$sec/docs/zz-plain.md"
+    if ( cd "$sec" && sh scripts/handoff.sh --push --dryrun >/dev/null 2>&1 ); then
+      ok "密钥门禁: 无标记 docs 不扫"
+    else
+      bad "密钥门禁: 无标记 docs 被误扫"
+    fi
+    rm -f "$sec/docs/zz-plain.md"
+    printf 'token: <TOKEN>\ntoken: [REDACTED:github_token]\n<!-- multi-agent-task-handoff: scope=docs -->\n' > "$sec/docs/zz-sec-red.md"
+    if ( cd "$sec" && sh scripts/handoff.sh --push --dryrun >/dev/null 2>&1 ); then
+      ok "密钥门禁: 带标记 REDACTED 占位放行"
+    else
+      bad "密钥门禁: 带标记占位被误报"
+    fi
+    rm -f "$sec/docs/zz-sec-red.md"
     sec_reg_fail() {
       printf '%s\n' "$2" > "$sec/handoff/zz-sec-$1.md"
       if ( cd "$sec" && sh scripts/handoff.sh --push --dryrun >/dev/null 2>&1 ); then

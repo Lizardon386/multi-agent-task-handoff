@@ -180,4 +180,7 @@
 - 2026-12-07 压卡（坑计数修复）：搬出 1 条最旧交接记录。
   - 交接记录（2026-11-24 cc-haha）：ZCode 已卸载：从 `sync-paths` 移除副本登记（5 条），能力表保留 3.18.0 历史证据并注明重装后按 `--probe` 复验覆盖；下一步不再追旧副本。
 
+- 2026-12-15 压卡（借鉴 Hindsight 收敛）：搬出 1 条最旧交接记录。
+  - 交接记录（2026-11-24 cc-haha）：`--check` C12 改名「probe 待测清零」并注明 🟡 带证据不记 WARN；C13 补「非源仓库默认 SKIP」；DESIGN/README/COMMANDS 的 C 项范围同步到 C01–C15。
+
 <!-- multi-agent-task-handoff: scope=handoff -->

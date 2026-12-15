@@ -187,7 +187,7 @@ agent 会把 skill 安装到当前宿主的 `skills/multi-agent-task-handoff`，
 - 不后台捕获 agent 上下文；必须显式触发一次。
 - stopped/completed 会话不会因收到消息自动唤醒；`--post --next` 需先打开/继续目标会话。
 - 不装钩子，不写宿主全局规则，不起后台服务；机械动作由显式命令执行。
-- 观察记录默认开启：协议命令出现 L2/L3 异常时自动追加到 `$AGENT_CONFIG/OBSERVATIONS.md`；`--gear observe=off` 关闭，不装钩子、不自动采集。
+- 观察记录默认开启：协议命令出现 L2/L3 异常或 R 返工信号时自动追加到 `$AGENT_CONFIG/OBSERVATIONS.md`；`--gear observe=off` 关闭，不装钩子、不自动采集。
 - 一个项目同一时间一个写者；交接后旧 agent 停写。
 - memory 只读提升，不复制、不写回。
 - `PROMPT.md` 含本机路径；由 `--doc` 加入项目 `.gitignore`，`--check` 报未忽略/已跟踪，`--fix` 确认后补规则或取消跟踪；敏感信息不提交。

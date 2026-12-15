@@ -153,6 +153,31 @@ if [ -d "$target" ]; then
   fi
 fi
 
+# 本地改动判定：有 .skill-manifest 按它校验；无 manifest 的旧副本/覆盖目录保守备份一次。
+m_drift=0
+if [ -d "$target" ] && [ "$state" != 安装 ]; then
+  if [ "$state" = 覆盖 ] || [ ! -f "$target/.skill-manifest" ]; then
+    m_drift=1
+  else
+    while IFS= read -r mline; do
+      [ -n "$mline" ] || continue
+      msum=$(printf '%s\n' "$mline" | cut -f1)
+      mrel=$(printf '%s\n' "$mline" | cut -f2-)
+      if [ ! -f "$target/$mrel" ]; then m_drift=1; break; fi
+      mcur=$(cksum < "$target/$mrel" 2>/dev/null | awk '{print $1" "$2}')
+      if [ "$mcur" != "$msum" ]; then m_drift=1; break; fi
+    done < "$target/.skill-manifest"
+    if [ "$m_drift" = 0 ]; then
+      mt1=$(mktemp) || die "mktemp 失败"
+      mt2=$(mktemp) || die "mktemp 失败"
+      ( cd "$target" && find . -type f ! -name .skill-version ! -name .skill-manifest | sed 's|^\./||' | sort ) > "$mt1"
+      cut -f2- "$target/.skill-manifest" | sort > "$mt2"
+      if ! diff -u "$mt2" "$mt1" >/dev/null; then m_drift=1; fi
+      rm -f "$mt1" "$mt2"
+    fi
+  fi
+fi
+
 reg=$(to_reg "$target")
 if [ "$register" != 1 ]; then
   reg_line="跳过（--noregister）"
@@ -177,6 +202,11 @@ if [ "$dry" = 1 ]; then
   if [ -f "$cfg_file" ]; then cfg_txt="配置已存在"; else cfg_txt="配置会创建"; fi
   if [ -f "$caps_file" ]; then caps_txt="能力表已存在"; else caps_txt="能力表会创建"; fi
   printf '%s；%s\n' "$cfg_txt" "$caps_txt"
+  if [ "$m_drift" = 1 ]; then
+    echo "本地改动: 有（安装时会先备份到 $config_dir/backups/）"
+  else
+    echo "本地改动: 无"
+  fi
   echo "（dry-run，未写文件）"
   exit 0
 fi
@@ -201,6 +231,17 @@ if [ "$host" != manual ]; then
   mkdir -p "$cfg/skills" || die "无法创建 $cfg/skills"
 fi
 
+if [ "$m_drift" = 1 ]; then
+  backup_root=$config_dir/backups
+  bname=$skill_id-$(date '+%Y%m%d-%H%M%S')
+  bdest=$backup_root/$bname
+  bn=1
+  while [ -e "$bdest" ]; do bdest=$backup_root/$bname-$bn; bn=$((bn + 1)); done
+  mkdir -p "$backup_root" || die "无法创建备份目录: $backup_root"
+  cp -R "$target" "$bdest" || die "备份旧副本失败: $target"
+  echo "备份: 已备份本地改动 -> $bdest"
+fi
+
 rm -rf "$target" || die "删除旧目录失败: $target"
 mkdir -p "$target" || die "创建目录失败: $target"
 if [ "$is_git" = 1 ]; then
@@ -218,13 +259,19 @@ if [ "$is_git" = 1 ]; then
 else
   ( cd "$repo" && find . -type f ! -path './.git/*' ! -name '.git' ! -name '.skill-sync-paths' ! -name '.skill-version' | sed 's|^\./||' | sort ) > "$exp"
 fi
-( cd "$target" && find . -type f ! -name .skill-version | sed 's|^\./||' | sort ) > "$act"
+( cd "$target" && find . -type f ! -name .skill-version ! -name .skill-manifest | sed 's|^\./||' | sort ) > "$act"
 if ! diff -u "$exp" "$act" >/dev/null; then
   diff -u "$exp" "$act" | sed -n '1,20p' >&2
   die "安装校验失败：文件清单与 HEAD 不一致"
 fi
 
 printf 'commit=%s\nsource=%s\n' "$full_commit" "$repo_real" > "$target/.skill-version" || die "写 .skill-version 失败"
+
+mf_tmp=$(mktemp) || die "mktemp 失败"
+( cd "$target" && find . -type f ! -name .skill-version ! -name .skill-manifest | sed 's|^\./||' | sort | while IFS= read -r rel; do
+    printf '%s\t%s\n' "$(cksum < "$rel" | awk '{print $1" "$2}')" "$rel"
+  done ) > "$mf_tmp" || { rm -f "$mf_tmp"; die "生成文件清单失败: $target"; }
+mv "$mf_tmp" "$target/.skill-manifest" || { rm -f "$mf_tmp"; die "写 .skill-manifest 失败: $target"; }
 
 if [ ! -f "$cfg_file" ]; then
   if mkdir -p "$config_dir" 2>/dev/null; then
