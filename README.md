@@ -2,7 +2,7 @@
   <img src="assets/readme-banner.svg" alt="multi-agent-task-handoff：换 agent、换宿主、换个会话，不用从头讲，接着干。轻：仅依赖 shell，无服务无钩子，仅显式运行，接手只读两张卡；稳：模板规范、结构稳定，单写者，冲突就停不覆盖，带密钥就拦；准：16 项体检能查能修，收工提炼宿主记忆，踩过的坑不再犯。右侧卡片列出交接卡四节：现在在哪、下一步、MEMORY 提炼、坑与约束。" width="100%">
 </p>
 
-# multi-agent-task-handoff（任务交接）
+# multi-agent-task-handoff（多 agent 任务接力）
 
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License: MIT">
@@ -26,7 +26,22 @@ agent 的上下文是易失的。换一个 agent、换一个宿主、隔一天�
 - **跨宿主**：装到各宿主的 skills 目录；宿主差异由能力表和 `--probe` 实测驱动，协议正文不写宿主分支。
 - **可检查**：接手先核锚点（目录、HEAD、工作树、副本）；`--check` 按 C01–C16 体检；提交与推送前有密钥扫描、卡片新鲜度门禁和自测，不过就提交不上去。
 
-写一份 Markdown 交接卡本身并不新鲜；这里多做的是把**项目文档布局与旧项目迁移**、**提交前检查**一并纳入同一套协议。
+写一份 Markdown 交接卡本身并不新鲜；这里多做的是把**项目文档布局与旧项目迁移**、**提交前检查**和**本机返工信号观察**一并纳入同一套协议。
+
+<details>
+<summary>和常见做法的区别（2026-12-16 核实）</summary>
+
+2026-12-16 抽查了 GitHub 上 7 个同类仓库：[cross-agent-handoff](https://github.com/kristianrolando/cross-agent-handoff)、[claude-code-handoff-skill](https://github.com/ostikwhy-blip/claude-code-handoff-skill)、[agent-handoff](https://github.com/Camji55/agent-handoff)、[context-os](https://github.com/pokhrelboss/context-os)、[agenthandoff](https://github.com/srinixrao/agenthandoff)、[handoff](https://github.com/YourAKShaw/handoff)、[sync-context](https://github.com/yutaoshao/agent-skills)。共同点已经不少：一份 Markdown 交接文件、跨 agent 读取、靠项目工作树续接而不搬聊天记录；有的还带写入核对、CI、可选 pre-commit hook、密钥扫描或 hook 自动快照。下面只列这次抽查里本项目额外纳入协议的做法——是设计取舍，不是优劣判断；依据是各仓库的公开文档与文件树，未逐一部署实测。
+
+| 本项目做法 | 这 7 个仓库的做法（抽查所见） |
+|---|---|
+| 固定整套项目布局：根 `README.md`、`docs/`、`plan/`、`handoff/` 与 scope 标记；旧布局、宿主默认计划库由 `--doc` 迁移，冲突就停 | 交接文件/目录各选各的约定（根 `HANDOFF.md`、`.handoff/CONTEXT.md`、`.context/`、`CONTEXT.md` + `context/`）；未见整套布局、scope 标记与迁移约定 |
+| 门禁不装钩子，放在显式命令里：`--save` / `--push` 提交与推送前跑密钥扫描、卡片新鲜度检查与自测，不过就拦 | 有写入核对、validate/CI、可选 pre-commit hook、密钥扫描等（如 sync-context 可用可选 pre-commit hook 拦提交，context-os 带密钥检查） |
+| 机器级观察 `--observe`：协议命令出现 L2/L3 异常或 R 返工信号时追加到本机 `OBSERVATIONS.md`，`--gear observe=off` 可关 | 未见等价的本机返工信号观察机制 |
+
+如果你已有自己的文档布局约定、偏好自适应现有文件的工具，这类项目可能更合适；本项目把整套布局一起纳入协议。
+
+</details>
 
 适合：一个任务会跨越多个 agent 实例，或要在不同宿主之间转手；需要留下“为什么这么定、下一步做什么、哪些别动”；想让交接可检查、可迁移，而不是靠记忆。
 
