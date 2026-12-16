@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="banner-title banner-desc">
+  <title id="banner-title">multi-agent-task-handoff</title>
+  <desc id="banner-desc">换 agent、换宿主、换个会话，不用从头讲，接着干。轻：仅依赖 shell，无服务无钩子，仅显式运行，接手只读两张卡。稳：模板规范、结构稳定，单写者，冲突就停不覆盖，带密钥就拦。准：16 项体检能查能修，收工提炼宿主记忆，踩过的坑不再犯。右侧是 Agent A 收工写卡、Agent B 接手读卡的闭环。</desc>
+  <style>
+    .mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace; }
+    .cjk { font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1626"/>
+      <stop offset="1" stop-color="#0d3b3a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.8" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5eead4"/>
+    </marker>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <g id="tick">
+      <circle cx="0" cy="0" r="7" fill="#16a34a"/>
+      <path d="M-3.2 0.2 L-0.8 2.6 L3.4 -3.2" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <rect width="1200" height="400" fill="url(#glow)"/>
+
+  <!-- 左：字标 + 标语 + 轻 / 稳 / 准 各一句 -->
+  <text class="mono" x="72" y="108" font-size="42" font-weight="700"><tspan fill="#ffffff">multi-agent-task-</tspan><tspan fill="#5eead4">handoff</tspan></text>
+  <text class="cjk" x="72" y="172" font-size="25" fill="#e2e8f0">换 agent、换宿主、换个会话，不用从头讲，接着干。</text>
+  <text class="cjk" x="72" y="236" font-size="20"><tspan fill="#5eead4" font-weight="700">轻</tspan><tspan fill="#cbd5e1" dx="16">仅依赖 shell，无服务无钩子；仅显式运行，接手只读两张卡</tspan></text>
+  <text class="cjk" x="72" y="280" font-size="20"><tspan fill="#5eead4" font-weight="700">稳</tspan><tspan fill="#cbd5e1" dx="16">模板规范、结构稳定；单写者，冲突就停不覆盖；带密钥就拦</tspan></text>
+  <text class="cjk" x="72" y="324" font-size="20"><tspan fill="#5eead4" font-weight="700">准</tspan><tspan fill="#cbd5e1" dx="16">16 项体检能查能修；收工提炼宿主记忆；踩过的坑不再犯</tspan></text>
+
+  <!-- 右：收工 → 卡 → 接手 -->
+  <rect x="700" y="160" width="100" height="54" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#5eead4" stroke-width="1.5"/>
+  <text class="mono" x="750" y="194" font-size="20" fill="#e2e8f0" text-anchor="middle">Agent A</text>
+
+  <g filter="url(#soft)">
+    <path d="M860 122 a10 10 0 0 1 10 -10 H954 L990 148 V252 a10 10 0 0 1 -10 10 H870 a10 10 0 0 1 -10 -10 Z" fill="#f8fafc"/>
+    <path d="M954 112 L990 148 H954 Z" fill="#d7dee6"/>
+    <rect x="876" y="132" width="56" height="10" rx="5" fill="#0f766e"/>
+    <use href="#tick" x="884" y="168"/>
+    <rect x="900" y="164" width="74" height="8" rx="4" fill="#cbd5e1"/>
+    <use href="#tick" x="884" y="198"/>
+    <rect x="900" y="194" width="60" height="8" rx="4" fill="#cbd5e1"/>
+    <use href="#tick" x="884" y="228"/>
+    <rect x="900" y="224" width="66" height="8" rx="4" fill="#cbd5e1"/>
+  </g>
+  <text class="mono" x="925" y="298" font-size="16" fill="#99f6e4" text-anchor="middle">handoff/CONTEXT.md</text>
+
+  <rect x="1050" y="160" width="100" height="54" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#5eead4" stroke-width="1.5"/>
+  <text class="mono" x="1100" y="194" font-size="20" fill="#e2e8f0" text-anchor="middle">Agent B</text>
+
+  <line x1="806" y1="187" x2="852" y2="187" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="996" y1="187" x2="1042" y2="187" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="cjk" x="830" y="173" font-size="17" fill="#99f6e4" text-anchor="middle">收工</text>
+  <text class="cjk" x="1020" y="173" font-size="17" fill="#99f6e4" text-anchor="middle">接手</text>
+</svg>
