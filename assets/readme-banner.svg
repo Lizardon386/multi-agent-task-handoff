@@ -30,36 +30,36 @@
   <rect width="1200" height="400" fill="url(#glow)"/>
 
   <!-- 左：字标 + 标语 + 轻 / 稳 / 准 各一句 -->
-  <text class="mono" x="72" y="108" font-size="42" font-weight="700"><tspan fill="#ffffff">multi-agent-task-</tspan><tspan fill="#5eead4">handoff</tspan></text>
-  <text class="cjk" x="72" y="172" font-size="25" fill="#e2e8f0">换 agent、换宿主、换个会话，不用从头讲，接着干。</text>
-  <text class="cjk" x="72" y="236" font-size="20"><tspan fill="#5eead4" font-weight="700">轻</tspan><tspan fill="#cbd5e1" dx="16">仅依赖 shell，无服务无钩子；仅显式运行，接手只读两张卡</tspan></text>
-  <text class="cjk" x="72" y="280" font-size="20"><tspan fill="#5eead4" font-weight="700">稳</tspan><tspan fill="#cbd5e1" dx="16">模板规范、结构稳定；单写者，冲突就停不覆盖；带密钥就拦</tspan></text>
-  <text class="cjk" x="72" y="324" font-size="20"><tspan fill="#5eead4" font-weight="700">准</tspan><tspan fill="#cbd5e1" dx="16">16 项体检能查能修；收工提炼宿主记忆；踩过的坑不再犯</tspan></text>
+  <text class="mono" x="72" y="106" font-size="38" font-weight="700"><tspan fill="#ffffff">multi-agent-task-</tspan><tspan fill="#5eead4">handoff</tspan></text>
+  <text class="cjk" x="72" y="168" font-size="23" fill="#e2e8f0">换 agent、换宿主、换个会话，不用从头讲，接着干。</text>
+  <text class="cjk" x="72" y="232" font-size="19"><tspan fill="#5eead4" font-weight="700">轻</tspan><tspan fill="#cbd5e1" dx="16">仅依赖 shell，无服务无钩子；仅显式运行，接手只读两张卡</tspan></text>
+  <text class="cjk" x="72" y="276" font-size="19"><tspan fill="#5eead4" font-weight="700">稳</tspan><tspan fill="#cbd5e1" dx="16">模板规范、结构稳定；单写者，冲突就停不覆盖；带密钥就拦</tspan></text>
+  <text class="cjk" x="72" y="320" font-size="19"><tspan fill="#5eead4" font-weight="700">准</tspan><tspan fill="#cbd5e1" dx="16">16 项体检能查能修；收工提炼宿主记忆；踩过的坑不再犯</tspan></text>
 
   <!-- 右：收工 → 交接卡（四节）→ 接手 -->
-  <rect x="700" y="162" width="90" height="50" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#5eead4" stroke-width="1.5"/>
-  <text class="mono" x="745" y="193" font-size="18" fill="#e2e8f0" text-anchor="middle">Agent A</text>
+  <rect x="660" y="161" width="96" height="52" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#5eead4" stroke-width="1.5"/>
+  <text class="mono" x="708" y="193" font-size="19" fill="#e2e8f0" text-anchor="middle">Agent A</text>
 
   <g filter="url(#soft)">
-    <path d="M836 122 a10 10 0 0 1 10 -10 H974 L1006 144 V252 a10 10 0 0 1 -10 10 H846 a10 10 0 0 1 -10 -10 Z" fill="#f8fafc"/>
-    <path d="M974 112 L1006 144 H974 Z" fill="#d7dee6"/>
-    <rect x="852" y="128" width="52" height="9" rx="4" fill="#0f766e"/>
-    <use href="#tick" x="858" y="151"/>
-    <text class="cjk" x="874" y="157" font-size="17" fill="#334155">现在在哪</text>
-    <use href="#tick" x="858" y="177"/>
-    <text class="cjk" x="874" y="183" font-size="17" fill="#334155">下一步</text>
-    <use href="#tick" x="858" y="203"/>
-    <text class="cjk" x="874" y="209" font-size="17" fill="#334155">MEMORY 提炼</text>
-    <use href="#tick" x="858" y="229"/>
-    <text class="cjk" x="874" y="235" font-size="17" fill="#334155">坑与约束</text>
+    <path d="M812 117 a10 10 0 0 1 10 -10 H966 L1002 143 V257 a10 10 0 0 1 -10 10 H822 a10 10 0 0 1 -10 -10 Z" fill="#f8fafc"/>
+    <path d="M966 107 L1002 143 H966 Z" fill="#d7dee6"/>
+    <rect x="832" y="126" width="64" height="10" rx="5" fill="#0f766e"/>
+    <use href="#tick" x="846" y="158"/>
+    <text class="cjk" x="864" y="164" font-size="19" fill="#334155">现在在哪</text>
+    <use href="#tick" x="846" y="186"/>
+    <text class="cjk" x="864" y="192" font-size="19" fill="#334155">下一步</text>
+    <use href="#tick" x="846" y="214"/>
+    <text class="cjk" x="864" y="220" font-size="19" fill="#334155">MEMORY 提炼</text>
+    <use href="#tick" x="846" y="242"/>
+    <text class="cjk" x="864" y="248" font-size="19" fill="#334155">坑与约束</text>
   </g>
-  <text class="mono" x="921" y="302" font-size="16" fill="#99f6e4" text-anchor="middle">handoff/CONTEXT.md</text>
+  <text class="mono" x="912" y="306" font-size="16" fill="#99f6e4" text-anchor="middle">handoff/CONTEXT.md</text>
 
-  <rect x="1052" y="162" width="90" height="50" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#5eead4" stroke-width="1.5"/>
-  <text class="mono" x="1097" y="193" font-size="18" fill="#e2e8f0" text-anchor="middle">Agent B</text>
+  <rect x="1068" y="161" width="96" height="52" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#5eead4" stroke-width="1.5"/>
+  <text class="mono" x="1116" y="193" font-size="19" fill="#e2e8f0" text-anchor="middle">Agent B</text>
 
-  <line x1="796" y1="187" x2="830" y2="187" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="1012" y1="187" x2="1038" y2="187" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/>
-  <text class="cjk" x="813" y="174" font-size="15" fill="#99f6e4" text-anchor="middle">收工</text>
-  <text class="cjk" x="1029" y="174" font-size="15" fill="#99f6e4" text-anchor="middle">接手</text>
+  <line x1="762" y1="187" x2="804" y2="187" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1008" y1="187" x2="1060" y2="187" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="cjk" x="784" y="173" font-size="16" fill="#99f6e4" text-anchor="middle">收工</text>
+  <text class="cjk" x="1035" y="173" font-size="16" fill="#99f6e4" text-anchor="middle">接手</text>
 </svg>
