@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme-banner.svg" alt="multi-agent-task-handoff：换 agent、换宿主、换个会话，不用从头讲，接着干。轻：仅依赖 shell，无服务无钩子，仅显式运行，接手只读两张卡；稳：模板规范、结构稳定，单写者，冲突就停不覆盖，带密钥就拦；准：16 项体检能查能修，收工提炼宿主记忆，踩过的坑不再犯。" width="100%">
+  <img src="assets/readme-banner.svg" alt="multi-agent-task-handoff：换 agent、换宿主、换个会话，不用从头讲，接着干。轻：仅依赖 shell，无服务无钩子，仅显式运行，接手只读两张卡；稳：模板规范、结构稳定，单写者，冲突就停不覆盖，带密钥就拦；准：16 项体检能查能修，收工提炼宿主记忆，踩过的坑不再犯。右侧卡片列出交接卡四节：现在在哪、下一步、MEMORY 提炼、坑与约束。" width="100%">
 </p>
 
 # multi-agent-task-handoff（任务交接）
