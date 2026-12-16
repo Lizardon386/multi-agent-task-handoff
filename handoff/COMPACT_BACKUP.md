@@ -189,4 +189,7 @@
 - 2026-12-16 压卡（发布包实现）：搬出 1 条最旧交接记录。
   - 交接记录（2026-12-02 Trae CN）：装机并补宿主识别——`lib.sh` / `install.sh` / `handoff.sh` 支持 `--host trae` 与 `TRAE_USER_DATA_DIR` 自动识别；selftest 增 4 项；能力表补 Trae 行（S+L1/L2，5/5）；文档举例与安装提示同步。
 
+- 2026-12-16 压卡（README 收尾）：搬出 1 条最旧交接记录。
+  - 交接记录（2026-12-03 ZCode/Windows）：修复 selftest 在安装副本内递归触发 `--save` 自测（`HANDOFF_SELFTEST_DONE` 守卫；PROMPT 缺失改 SKIP；`--syncall` 非源仓库用例）；7 份副本 selftest 73 PASS / 0 FAIL；Windows 回归与 `--check` C01–C16 通过。
+
 <!-- multi-agent-task-handoff: scope=handoff -->
