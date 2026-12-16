@@ -183,4 +183,7 @@
 - 2026-12-15 压卡（借鉴 Hindsight 收敛）：搬出 1 条最旧交接记录。
   - 交接记录（2026-11-24 cc-haha）：`--check` C12 改名「probe 待测清零」并注明 🟡 带证据不记 WARN；C13 补「非源仓库默认 SKIP」；DESIGN/README/COMMANDS 的 C 项范围同步到 C01–C15。
 
+- 2026-12-16 压卡（README 美化）：搬出 1 条最旧交接记录。
+  - 交接记录（2026-11-25 cc-haha）：交接状态门禁：新增 `check_handoff_state`（PROMPT 新鲜度/限额/未提交/仓库领先），`--save` 提交前与 `--push` 推送前阻断，`--push --dryrun` 供 `--resume` 只读检查；CHECK 增 C16；selftest 70 PASS（含记录数/缺 PROMPT/save precommit/同提交/60s 容差/100 行边界）；真实复验 3178 FAIL、dsp WARN、KM-office OK。
+
 <!-- multi-agent-task-handoff: scope=handoff -->
