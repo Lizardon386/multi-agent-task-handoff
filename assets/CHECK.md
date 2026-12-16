@@ -2,7 +2,7 @@
 
 > 用途：固定 `--check` / `--fix` 的逐项检查，避免自由裁量和漏检；输出即动作记录，不额外写日志。
 > 执行：`--check` 只读，逐项输出 `[OK]` / `[WARN]` / `[SKIP]`；`--fix` 只修标记「可修」的项，其余只报告；默认不提交。
-> 最近更新：2026-12-15
+> 最近更新：2026-12-16
 
 ## 输出格式
 
@@ -17,7 +17,7 @@
 
 | ID | 检查 | 命令 / 判定 | --fix |
 |---|---|---|---|
-| C01 | 安装副本 | `--printpath`；所有副本 commit = HEAD | 可修：源仓库跑 `--syncall` |
+| C01 | 安装副本 | `--printpath`；所有副本 commit 与源一致（源仓库 = HEAD；发布包源 = `.skill-release` 的 commit） | 可修：源仓库或发布包解压目录跑 `--syncall` |
 | C02 | 文档布局与 scope | 根 README、`docs/`、`handoff/`、`plan/` 标记与目录一致；无 `.github/README.md`、`docs/README.md` | 只报告：跑 `--doc` |
 | C03 | 链接 | 文档表与章节链接可达；迁移链接无断 | 只报告 |
 | C04 | config / workspace | `--printpath` 配置存在、workspace 来源明确 | 可修：缺失时从模板创建/补键 |

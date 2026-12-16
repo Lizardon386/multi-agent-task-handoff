@@ -32,7 +32,8 @@ usage() {
   WorkBuddy    CODEBUDDY_HOST=workbuddy* / WORKBUDDY_CONFIG_DIR / CODEBUDDY_CONFIG_DIR
 
 安装目录 = <宿主配置目录>/skills/multi-agent-task-handoff
-源可以是 git 克隆，也可以是解压后的非 git 副本（后者装工作树）。
+源可以是 git 克隆、带 .skill-release 的发布包解压目录，或普通非 git 副本（后两种装工作树）；
+发布包源会记录 version，并允许登记 sync-paths。
 
 选项:
   --dryrun        只打印将要做什么，不写文件
@@ -128,10 +129,36 @@ is_git=1
 if ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
   is_git=0
 fi
+release=0
+rel_version=
+rel_commit=
 if [ "$is_git" = 1 ]; then
   full_commit=$(git -C "$repo" rev-parse HEAD) || die "读不到 HEAD"
   commit=$(printf '%s' "$full_commit" | cut -c1-7)
   dirty=$(git -C "$repo" status --porcelain)
+  rel_version=$(git -C "$repo" describe --tags --exact-match HEAD 2>/dev/null || true)
+  case "$rel_version" in
+    v[0-9]*.[0-9]*.[0-9]*) rel_version=${rel_version#v} ;;
+    *) rel_version= ;;
+  esac
+  case "$rel_version" in
+    *[!0-9.]*) rel_version= ;;
+  esac
+elif [ -f "$repo/.skill-release" ]; then
+  release=1
+  while IFS= read -r kv; do
+    case "$kv" in
+      version=*) rel_version=${kv#version=} ;;
+      commit=*) rel_commit=${kv#commit=} ;;
+    esac
+  done < "$repo/.skill-release"
+  [ -n "$rel_version" ] || die ".skill-release 缺少 version: $repo/.skill-release"
+  case "$rel_commit" in
+    ''|*[!0-9a-f]*) die ".skill-release 的 commit 不是十六进制: $repo/.skill-release" ;;
+  esac
+  full_commit=$rel_commit
+  commit=$(printf '%.7s' "$full_commit")
+  dirty=
 else
   full_commit=unknown
   commit=unknown
@@ -181,7 +208,7 @@ fi
 reg=$(to_reg "$target")
 if [ "$register" != 1 ]; then
   reg_line="跳过（--noregister）"
-elif [ "$is_git" = 0 ]; then
+elif [ "$is_git" = 0 ] && [ "$release" = 0 ]; then
   reg_line="跳过（非 git 源）"
 elif [ -f "$paths_file" ] && grep -Fqx "$reg" "$paths_file"; then
   reg_line="已在 sync-paths"
@@ -191,7 +218,9 @@ fi
 cfg_file=$config_dir/config.toml
 caps_file=$config_dir/AGENT_CAPABILITIES.md
 if [ "$is_git" = 1 ]; then
-  src_line="$commit${dirty:+（工作树有未提交改动，只装 HEAD）}"
+  src_line="$commit${rel_version:+（v$rel_version）}${dirty:+（工作树有未提交改动，只装 HEAD）}"
+elif [ "$release" = 1 ]; then
+  src_line="v$rel_version（发布包，commit $commit）"
 else
   src_line="unknown（非 git 副本，装工作树）"
 fi
@@ -247,7 +276,7 @@ mkdir -p "$target" || die "创建目录失败: $target"
 if [ "$is_git" = 1 ]; then
   git -C "$repo" archive HEAD | tar -x -C "$target" || die "解包失败: $target"
 else
-  ( cd "$repo" && tar -cf - --exclude=.git --exclude=.skill-sync-paths --exclude=.skill-version --exclude=.skill-manifest . ) | tar -xf - -C "$target" || die "复制失败: $target"
+  ( cd "$repo" && tar -cf - --exclude=.git --exclude=.skill-release --exclude=.skill-sync-paths --exclude=.skill-version --exclude=.skill-manifest . ) | tar -xf - -C "$target" || die "复制失败: $target"
 fi
 [ -f "$target/SKILL.md" ] || die "安装后缺少 SKILL.md: $target"
 
@@ -257,7 +286,7 @@ trap 'rm -f "$exp" "$act"' EXIT
 if [ "$is_git" = 1 ]; then
   git -C "$repo" -c core.quotePath=false ls-tree -r --name-only HEAD | sort > "$exp"
 else
-  ( cd "$repo" && find . -type f ! -path './.git/*' ! -name '.git' ! -name '.skill-sync-paths' ! -name '.skill-version' ! -name '.skill-manifest' | sed 's|^\./||' | sort ) > "$exp"
+  ( cd "$repo" && find . -type f ! -path './.git/*' ! -name '.git' ! -name '.skill-release' ! -name '.skill-sync-paths' ! -name '.skill-version' ! -name '.skill-manifest' | sed 's|^\./||' | sort ) > "$exp"
 fi
 ( cd "$target" && find . -type f ! -name .skill-version ! -name .skill-manifest | sed 's|^\./||' | sort ) > "$act"
 if ! diff -u "$exp" "$act" >/dev/null; then
@@ -265,7 +294,11 @@ if ! diff -u "$exp" "$act" >/dev/null; then
   die "安装校验失败：文件清单与 HEAD 不一致"
 fi
 
-printf 'commit=%s\nsource=%s\n' "$full_commit" "$repo_real" > "$target/.skill-version" || die "写 .skill-version 失败"
+if [ -n "$rel_version" ]; then
+  printf 'commit=%s\nsource=%s\nversion=%s\n' "$full_commit" "$repo_real" "$rel_version" > "$target/.skill-version" || die "写 .skill-version 失败"
+else
+  printf 'commit=%s\nsource=%s\n' "$full_commit" "$repo_real" > "$target/.skill-version" || die "写 .skill-version 失败"
+fi
 
 mf_tmp=$(mktemp) || die "mktemp 失败"
 ( cd "$target" && find . -type f ! -name .skill-version ! -name .skill-manifest | sed 's|^\./||' | sort | while IFS= read -r rel; do
@@ -299,7 +332,7 @@ if [ ! -f "$caps_file" ]; then
   fi
 fi
 
-if [ "$register" = 1 ] && [ "$is_git" = 1 ]; then
+if [ "$register" = 1 ] && { [ "$is_git" = 1 ] || [ "$release" = 1 ]; }; then
   migrate_paths_file
   mkdir -p "$config_dir" 2>/dev/null || true
   [ -f "$paths_file" ] || : > "$paths_file"

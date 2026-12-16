@@ -2,7 +2,7 @@
 
 > 面向改这套协议的人：为什么交接文档固定在 `handoff/`、GitHub 项目 README 固定在根（非 GitHub 按需）、设计/方案类在 `docs/`，以及项目与工作区根怎么分、命令如何收敛、宿主差异如何驱动自动化。
 > 状态：已采纳（v4）
-> 最近更新：2026-12-15
+> 最近更新：2026-12-16
 
 ## 文档
 > 只列主要文档与阅读对象；完整索引见 CONTEXT；不复制正文。
@@ -149,6 +149,7 @@ flowchart LR
 - 旧安装注册表：`install.sh` 在实际安装并登记时把 `<repo>/.skill-sync-paths` 一次性迁到 `$AGENT_CONFIG/sync-paths` 后删除；`--printpath` / `--dryrun` 只提示，不迁移。
 - 配置：模板只播种、不覆盖；不设无消费者的 `version` 字段；`[defaults]` 的键用 `--gear` 读写，非法值不修改。
 - `handoff/PROMPT.md` 默认 gitignore；`--check` 查未忽略/已跟踪，`--fix` 补规则或取消跟踪。
+- 发布包：由 `scripts/release.sh` 从 git tag 构建，包内根目录注入 `.skill-release`（`version` / `commit` / `tag`）；`install.sh` 认发布包解压目录为发布源（记录 `version`、可登记 `sync-paths`），`--syncall` 允许从发布源运行；`.skill-release` 不复制进安装副本。
 
 ```mermaid
 flowchart LR
@@ -283,6 +284,7 @@ multi-agent-task-handoff/
 ├─ scripts/
 │  ├─ handoff.sh            # 运行时：--printpath / --doc [--guard|--init] [--target DIR] / --syncall / --push / --save / --gear（读写挡位）
 │  ├─ lib.sh                # 共享：配置 / 宿主 / 路径函数
+│  ├─ release.sh            # 维护者发布：从 git tag 构建 tar.gz / zip / SHA256SUMS
 │  └─ 运行时.bat             # Windows 运行时入口
 ├─ LICENSE
 ├─ assets/                  # HELP / 模板（含 COMMANDS.md.tpl）/ PROBE.md / CHECK.md / 示例
@@ -314,7 +316,7 @@ multi-agent-task-handoff/
 
 - `$AGENT_CONFIG`：Linux/macOS `${XDG_CONFIG_HOME:-$HOME/.config}/multi-agent-task-handoff`；Windows `%APPDATA%\multi-agent-task-handoff`；可用 `AGENT_CONFIG` 覆盖。
 - `sync-paths` 是“一行一个安装目录”的纯文本，由 `install.sh` 追加；`scripts/handoff.sh --syncall` 是唯一读取路径。
-- `--syncall` 只允许从源仓库运行：安装副本没有 HEAD，强行同步会把所有副本写成 `commit=unknown`，等于降级。对齐是整体重装；覆盖前按 `.skill-manifest` 校验本地改动，有改动先备份到 `$AGENT_CONFIG/backups/`，再整体重装（不自动清理备份）。
+- `--syncall` 只允许从源仓库或发布包解压目录运行（后者以 `.skill-release` 的 `commit` 为对齐目标）：安装副本没有 HEAD，强行同步会把所有副本写成 `commit=unknown`，等于降级。对齐是整体重装；覆盖前按 `.skill-manifest` 校验本地改动，有改动先备份到 `$AGENT_CONFIG/backups/`，再整体重装（不自动清理备份）。
 - 旧位置 `<repo>/.skill-sync-paths` 由 `install.sh` 一次性迁到新位置后删除。
 - 三者不合并成一个文件：偏好（人工低频编辑）、能力缓存（Markdown 表）、注册表（工具追加、可重建）的写入者和失败域不同，合并会让 bash 解析变脆，并把“装到哪”和“同步哪些”绑在一起。
 - `config.toml` 只放用户选择；可推导的运行时状态（宿主、副本版本、各路径）不写入配置，由 `--printpath` 现算；不设无消费者的 `version` 字段，需要迁移时再加带迁移逻辑的版本号。
@@ -337,7 +339,7 @@ multi-agent-task-handoff/
 ### 日常改动流程
 
 1. 改文件；涉及协议/脚本/文档时同步改 `SKILL.md`、`README.md`、`docs/DESIGN.md`、模板，以及各文档头块与章节标题。
-2. 自检：`sh -n scripts/lib.sh scripts/handoff.sh install.sh`；`bash install.sh --dryrun`；按 `assets/CHECK.md` 跑 `--check`（agent 执行）。
+2. 自检：`sh -n scripts/lib.sh scripts/handoff.sh scripts/release.sh install.sh scripts/selftest.sh`；`bash install.sh --dryrun`；按 `assets/CHECK.md` 跑 `--check`（agent 执行）。
 3. 诊断：`bash scripts/handoff.sh --printpath`；`bash scripts/handoff.sh --syncall --dryrun`。
 4. 保存：`bash scripts/handoff.sh --save`（默认已跟踪文件，新文件 `--all`，消息 `-m`）。
 5. 核对：`git status -sb` 无 ahead；`scripts/handoff.sh --printpath` 副本全部「当前」。
@@ -389,6 +391,19 @@ flowchart LR
 - 改 `scripts/lib.sh` / `scripts/handoff.sh` 后必须 `--syncall`，否则安装副本仍是旧入口。
 - `.bat` 必须 CRLF；仓库用 `*.bat text eol=crlf`，`git archive` 会按属性输出。
 - 普通提交不会自动同步副本；同步由 `--save` / `--suspend` 显式执行。
+- 对外发布版本用 `0.x.y`（tag 为 `vX.Y.Z`）；本文件附录 C 的 v1–v4 是设计世代，与发布版本不对应。
+
+发布流程（版本号唯一来源是 git tag，形如 `vX.Y.Z`；脚本不接受手写版本号）：
+
+1. 提交并推送全部改动，工作树干净。
+2. 打 tag 并推送：`git tag -a vX.Y.Z -m vX.Y.Z`；`git push origin vX.Y.Z`。tag 必须指向当前 HEAD。
+3. 构建：`sh scripts/release.sh`（默认输出 `dist/`，已 gitignore；也可 `--out DIR`）。产物 `multi-agent-task-handoff-<version>.tar.gz`、`.zip`、`SHA256SUMS`；内容为 `git archive <tag>` 加包根 `.skill-release`（`version` / `commit` / `tag`），不含 `.git`。
+4. 发布：`gh release create vX.Y.Z --title vX.Y.Z --notes "<说明>" dist/multi-agent-task-handoff-<version>.tar.gz dist/multi-agent-task-handoff-<version>.zip dist/SHA256SUMS`。
+5. 复验：从 release 下载产物校验 `SHA256SUMS`，解压后 `bash install.sh --dryrun` / 安装，跑 `--printpath`。
+
+- 发布源（解压后的发布包，无 git）：`install.sh` 以 `.skill-release` 识别，装工作树内容；`.skill-version` 增加 `version=`，可自动登记 `sync-paths`；`--syncall` 可从发布源目录运行，以 `.skill-release` 的 `commit` 为对齐目标；`--printpath` 显示源版本；`.skill-release` 不复制进安装副本。普通非 git 副本仍只装工作树、不登记。
+- 首个发布版本 `v0.4.1`（2026-12-16）：覆盖 macOS/Linux（无需 git）与 Windows（Git Bash）；纯无 Git 的 Windows 另行评估。
+- 已发布 tag 不移动、不重打；发错则修好后发下一个版本并在 release notes 说明。
 
 ## 附录 C：版本与演进（可选）
 > 只列主版本；小版本进 CONTEXT / COMPACT_BACKUP。

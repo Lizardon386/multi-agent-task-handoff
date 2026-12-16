@@ -41,7 +41,7 @@ bash install.sh --dryrun     # 确认安装目标，不写文件
 bash install.sh              # 只装当前宿主
 ```
 
-Windows 双击 `安装.bat`；macOS / Linux 需要 bash，git 可选。
+Windows 双击 `安装.bat`；macOS / Linux 需要 bash，git 可选。没有 git 时从 [Releases](https://github.com/Lizardon386/multi-agent-task-handoff/releases) 下载 `tar.gz` 或 `zip`，解压后运行 `bash install.sh`。
 
 > [!TIP]
 > 先跑 `--dryrun` 看清安装目标再装；识别不出宿主时用 `--host` 指定。

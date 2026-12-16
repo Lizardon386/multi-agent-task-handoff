@@ -35,8 +35,8 @@ else
 fi
 
 # 1. 语法
-if sh -n scripts/handoff.sh scripts/lib.sh install.sh scripts/selftest.sh 2>/dev/null; then
-  ok "语法: handoff / lib / install / selftest"
+if sh -n scripts/handoff.sh scripts/lib.sh scripts/release.sh install.sh scripts/selftest.sh 2>/dev/null; then
+  ok "语法: handoff / lib / release / install / selftest"
 else
   bad "语法: sh -n 失败"
 fi
@@ -47,7 +47,7 @@ else
 fi
 
 # 2. 必需文件
-for f in SKILL.md assets/CHECK.md assets/PROBE.md assets/AGENTS.md.tpl assets/PROJECT_RULES.md.tpl handoff/CONTEXT.md; do
+for f in SKILL.md scripts/release.sh assets/CHECK.md assets/PROBE.md assets/AGENTS.md.tpl assets/PROJECT_RULES.md.tpl handoff/CONTEXT.md; do
   if [ -f "$f" ]; then ok "文件: $f"; else bad "文件缺失: $f"; fi
 done
 # PROMPT 由 --suspend 生成且默认 gitignore，安装副本/新克隆没有属正常（同 CHECK C16）
@@ -330,6 +330,89 @@ if [ -d "$tmp/src" ] && command -v tar >/dev/null 2>&1; then
   fi
 else
   sk "副本备份: 无 tar 或副本源，跳过"
+fi
+
+# 9.6 发布包（release.sh / 发布源安装 / 发布源同步）
+if command -v git >/dev/null 2>&1 && command -v tar >/dev/null 2>&1 && command -v gzip >/dev/null 2>&1 \
+  && { command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1; }; then
+  rel=$tmp/relrepo
+  relout=$tmp/relout
+  relx=$tmp/relx
+  mkdir -p "$rel" "$relx"
+  if (cd "$repo" && tar -cf - --exclude=.git --exclude=.skill-version --exclude=.skill-sync-paths --exclude=.skill-release --exclude=dist .) | (cd "$rel" && tar -xf -) 2>/dev/null \
+    && ( cd "$rel" && git init -q -b main && git config user.email test@example.com && git config user.name test && git add -A && git commit -qm init && git tag -a v9.9.9 -m v9.9.9 ) >/dev/null 2>&1; then
+    rel_full=$(git -C "$rel" rev-parse HEAD)
+    rel_out=$( cd "$rel" && sh scripts/release.sh --out "$relout" 2>&1 ); rel_rc=$?
+    if [ "$rel_rc" -eq 0 ] && [ -f "$relout/multi-agent-task-handoff-9.9.9.tar.gz" ] \
+      && [ -f "$relout/multi-agent-task-handoff-9.9.9.zip" ] && [ -f "$relout/SHA256SUMS" ]; then
+      ok "发布包: release.sh 从 tag 构建 tar.gz / zip / SHA256SUMS"
+    else
+      bad "发布包: 构建失败 rc=$rel_rc $rel_out"
+    fi
+    if ( cd "$relout" && if command -v sha256sum >/dev/null 2>&1; then sha256sum -c SHA256SUMS >/dev/null 2>&1; else shasum -a 256 -c SHA256SUMS >/dev/null 2>&1; fi ); then
+      ok "发布包: SHA256SUMS 校验通过"
+    else
+      bad "发布包: SHA256SUMS 校验失败"
+    fi
+    if tar -xzf "$relout/multi-agent-task-handoff-9.9.9.tar.gz" -C "$relx" 2>/dev/null \
+      && [ -f "$relx/multi-agent-task-handoff/SKILL.md" ] \
+      && grep -qx 'version=9.9.9' "$relx/multi-agent-task-handoff/.skill-release" \
+      && grep -qx "commit=$rel_full" "$relx/multi-agent-task-handoff/.skill-release" \
+      && grep -qx 'tag=v9.9.9' "$relx/multi-agent-task-handoff/.skill-release" \
+      && [ ! -e "$relx/multi-agent-task-handoff/.git" ]; then
+      ok "发布包: tar.gz 含 .skill-release 且无 .git"
+    else
+      bad "发布包: tar.gz 内容异常"
+    fi
+    if command -v unzip >/dev/null 2>&1; then
+      if unzip -Z1 "$relout/multi-agent-task-handoff-9.9.9.zip" 2>/dev/null | grep -qx 'multi-agent-task-handoff/.skill-release' \
+        && unzip -Z1 "$relout/multi-agent-task-handoff-9.9.9.zip" 2>/dev/null | grep -qx 'multi-agent-task-handoff/SKILL.md'; then
+        ok "发布包: zip 含 .skill-release 与 SKILL.md"
+      else
+        bad "发布包: zip 内容异常"
+      fi
+    else
+      sk "发布包: 无 unzip，zip 内容未验"
+    fi
+  else
+    bad "发布包: 临时 git 仓构建失败"
+  fi
+  if [ -d "$relx/multi-agent-task-handoff" ]; then
+    rel_src=$relx/multi-agent-task-handoff
+    rcfg=$tmp/relcfg
+    rskills=$tmp/relskills/multi-agent-task-handoff
+    mkdir -p "$rcfg"
+    rel_inst_out=$(AGENT_CONFIG="$rcfg" sh "$rel_src/install.sh" --target "$rskills" 2>&1); rel_inst_rc=$?
+    if [ "$rel_inst_rc" -eq 0 ] && grep -qx 'version=9.9.9' "$rskills/.skill-version" \
+      && grep -qx "commit=$rel_full" "$rskills/.skill-version" \
+      && [ ! -e "$rskills/.skill-release" ] && [ -s "$rcfg/sync-paths" ] \
+      && grep -q 'multi-agent-task-handoff' "$rcfg/sync-paths"; then
+      ok "发布源: install 记录 version/commit 并可登记 sync-paths"
+    else
+      bad "发布源: install 异常 rc=$rel_inst_rc $rel_inst_out"
+    fi
+    rel_pp=$(AGENT_CONFIG="$rcfg" sh "$rel_src/scripts/handoff.sh" --printpath --target "$rskills" 2>&1)
+    if printf '%s\n' "$rel_pp" | grep -q 'v9.9.9' && printf '%s\n' "$rel_pp" | grep -q '1 份全部当前'; then
+      ok "发布源: --printpath 显示版本且副本当前"
+    else
+      bad "发布源: --printpath 异常"
+    fi
+    printf 'commit=0000000000000000000000000000000000000000\nsource=%s\nversion=9.9.8\n' "$rel_src" > "$rskills/.skill-version"
+    rel_dry=$(AGENT_CONFIG="$rcfg" sh "$rel_src/scripts/handoff.sh" --syncall --dryrun 2>&1)
+    if printf '%s\n' "$rel_dry" | grep -q '需更新'; then
+      ok "发布源: --syncall --dryrun 识别落后副本"
+    else
+      bad "发布源: --syncall --dryrun 未识别落后副本"
+    fi
+    if AGENT_CONFIG="$rcfg" sh "$rel_src/scripts/handoff.sh" --syncall >/dev/null 2>&1 \
+      && grep -qx "commit=$rel_full" "$rskills/.skill-version" && grep -qx 'version=9.9.9' "$rskills/.skill-version"; then
+      ok "发布源: --syncall 从发布包对齐副本"
+    else
+      bad "发布源: --syncall 同步失败"
+    fi
+  fi
+else
+  sk "发布包: 无 git / tar / gzip / sha256sum，跳过"
 fi
 
 # 10. 真实观察文件未被污染

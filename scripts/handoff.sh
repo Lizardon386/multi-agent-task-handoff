@@ -646,11 +646,16 @@ if [ "$mode" = syncall ]; then
     fi
     die "找不到 $paths_file（先跑一次 install.sh 生成）"
   fi
-  # 必须从源仓库跑：安装副本没有 HEAD，强行同步会把所有副本降级成 unknown。
-  git -C "$repo" rev-parse --git-dir >/dev/null 2>&1 \
-    || die "--syncall 必须从源仓库运行（当前是安装副本，没有 HEAD）"
-  # 一次 git 调用同时拿到 commit；失败才退回 unknown（少一次进程 ≈ 0.7 秒）
-  head_commit=$(git -C "$repo" rev-parse HEAD 2>/dev/null) || head_commit=unknown
+  # 必须从源仓库或发布包解压目录跑：安装副本没有 HEAD，强行同步会把所有副本降级成 unknown。
+  if git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
+    # 一次 git 调用同时拿到 commit；失败才退回 unknown（少一次进程 ≈ 0.7 秒）
+    head_commit=$(git -C "$repo" rev-parse HEAD 2>/dev/null) || head_commit=unknown
+  elif [ -f "$repo/.skill-release" ]; then
+    head_commit=$(sed -n 's/^commit=//p' "$repo/.skill-release" | head -1)
+    [ -n "$head_commit" ] || die ".skill-release 缺少 commit: $repo/.skill-release"
+  else
+    die "--syncall 必须从源仓库或发布包解压目录运行（当前是安装副本，没有 HEAD）"
+  fi
   printf '对齐目标: %s\n' "$head_commit"
   total=0
   latest=0
@@ -714,17 +719,45 @@ caps_date=
 [ -f "$caps" ] && caps_date=$(grep -o '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' "$caps" 2>/dev/null | head -1)
 src_repo=
 head_repo=$repo
-if ! git -C "$head_repo" rev-parse --git-dir >/dev/null 2>&1; then
+ref_source=
+ref_commit=
+ref_version=
+if git -C "$head_repo" rev-parse --git-dir >/dev/null 2>&1; then
+  ref_source=git
+elif [ -f "$repo/.skill-release" ]; then
+  ref_source=release
+  ref_version=$(sed -n 's/^version=//p' "$repo/.skill-release" | head -1)
+  ref_commit=$(sed -n 's/^commit=//p' "$repo/.skill-release" | head -1)
+else
   src_repo=$(sed -n 's/^source=//p' "$repo/.skill-version" 2>/dev/null | head -1)
   if [ -n "$src_repo" ] && git -C "$src_repo" rev-parse --git-dir >/dev/null 2>&1; then
     head_repo=$src_repo
+    ref_source=git
   else
-    src_repo=
+    # 非 git 源（发布包解压目录）：以本副本 .skill-version 记录的 commit/version 为准
+    [ -d "$src_repo" ] || src_repo=
+    own_commit=$(sed -n 's/^commit=//p' "$repo/.skill-version" 2>/dev/null | head -1)
+    own_version=$(sed -n 's/^version=//p' "$repo/.skill-version" 2>/dev/null | head -1)
+    if [ -n "$own_commit" ] && [ "$own_commit" != unknown ]; then
+      ref_source=release
+      ref_commit=$own_commit
+      ref_version=$own_version
+    fi
   fi
 fi
 head_full=
-if git -C "$head_repo" rev-parse --git-dir >/dev/null 2>&1; then
+if [ "$ref_source" = git ]; then
   head_full=$(git -C "$head_repo" rev-parse HEAD 2>/dev/null || true)
+  ref_version=$(git -C "$head_repo" describe --tags --exact-match HEAD 2>/dev/null || true)
+  case "$ref_version" in
+    v[0-9]*.[0-9]*.[0-9]*) ref_version=${ref_version#v} ;;
+    *) ref_version= ;;
+  esac
+  case "$ref_version" in
+    *[!0-9.]*) ref_version= ;;
+  esac
+else
+  head_full=$ref_commit
 fi
 if [ -n "$target_arg" ]; then
   t=$(to_unix "$target_arg")
@@ -761,7 +794,7 @@ elif [ -f "$repo/.skill-sync-paths" ]; then
 else
   printf '  安装注册表      %s  [缺失]\n' "$registry_file"
 fi
-printf '  源仓库          %s\n' "${src_repo:-$repo}"
+printf '  源仓库          %s%s\n' "${src_repo:-$repo}" "${ref_version:+（v$ref_version）}"
 printf '  宿主            %s\n' "$host_label"
 printf '  安装副本        %s\n' "$t"
 if [ -f "$registry_file" ]; then

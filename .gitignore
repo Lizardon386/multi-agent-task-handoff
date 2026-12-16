@@ -5,3 +5,6 @@ handoff/PROMPT.md
 
 # 计划产出（默认不提交）
 plan/
+
+# 发布包本地输出（scripts/release.sh）
+dist/
