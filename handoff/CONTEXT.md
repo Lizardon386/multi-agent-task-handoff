@@ -28,6 +28,7 @@
 > 只写当前状态与在飞文件；已完成项压缩为结果，逐版本流水搬入 `COMPACT_BACKUP.md`；推送状态以 `git status -sb` 为准。
 
 - 已完成：
+  - 2026-12-16：发布包——新增 `scripts/release.sh`（从 git tag 构建 tar.gz / zip / SHA256SUMS，注入 `.skill-release`；tag 须指向 HEAD、工作树须干净）；`install.sh` 认发布源（`.skill-version` 记 `version=`、可登记 `sync-paths`，`.skill-release` 不复制进副本）；`handoff.sh` 支持发布源 `--syncall` 与 `--printpath`（源行显示 `vX.Y.Z`）；selftest 100 PASS / 0 FAIL / 1 SKIP；文档与 README 加 Releases 入口。
   - 2026-12-16：README 美化——新增 `assets/readme-banner.svg`（1200×400，轻/稳/准三句 + 收工→卡→接手闭环，卡片列出交接卡四节：现在在哪/下一步/MEMORY 提炼/坑与约束）；首屏去居中标语与 mermaid，亮点补「一个目录」与差异句，不适合补「只想留一张卡、不愿被规定布局」；核实 7 个同类仓库后文案按脚本实际行为写，不称独有。
   - 2026-12-15：借鉴 Hindsight 收敛（P1–P5）——卡片证据锚点 / ×N / 推断标记；selftest 增派生文档漂移自测（HELP/CHECK/gear/模板）；密钥扫描扩到带 scope 标记文档 + 卡片不授权；安装副本 `.skill-manifest` 与覆盖前备份到 `$AGENT_CONFIG/backups/`；`--observe R` 返工信号；selftest 91 PASS / 0 FAIL / 1 SKIP；观察点表、文档头日期与工作区 PROJECT_RULES 同步。
   - 2026-12-07：修复坑计数盲区（`handoff.sh` / `selftest.sh` 同时接受 `- ` 与 `1. ` 顶层条目）；新增 11 条编号坑 WARN / 10 条编号坑不误报两条 selftest，全量 77 PASS / 0 FAIL / 1 SKIP；Qoder 2 个 probe 测试会话已由用户 UI 删除。
@@ -40,12 +41,12 @@
   - 更早：密钥门禁（C15）、`plan/` 落点（C14）、`--observe`、selftest 建立；详细流水见 `COMPACT_BACKUP.md`。
 - 进行中：无。
 - 在飞文件（勿动）：无。
-- 维护侧优化：selftest 91 PASS / 0 FAIL / 1 SKIP / CHECK C01–C16 / 卡片新鲜度与密钥门禁（handoff + 带 scope 标记文档）/ 副本覆盖前备份（`.skill-manifest` + backups）/ 计划落点 / 观察 R 返工信号；剩余优化项使用率为 0，不实施。
+- 维护侧优化：selftest 100 PASS / 0 FAIL / 1 SKIP / CHECK C01–C16 / 卡片新鲜度与密钥门禁（handoff + 带 scope 标记文档）/ 副本覆盖前备份（`.skill-manifest` + backups）/ 计划落点 / 观察 R 返工信号；剩余优化项使用率为 0，不实施。
 
 ## 下一步
 > 只写可执行的 1–3 条；不写愿望或背景。
 
-1. 发布包（v4.1.0）：`scripts/release.sh` 出 zip/tar.gz，注入 `.skill-release`（version/commit/tag）与 `SHA256SUMS`；`install.sh` / `handoff.sh` 支持发布源，`--syncall` 允许发布源；待用户确认后实施与发布。
+1. 发布 v0.4.1：提交后打 tag `v0.4.1` 并推送 → `sh scripts/release.sh` → `gh release create v0.4.1` 上传 tar.gz / zip / SHA256SUMS → 下载产物复验。
 2. README 待定项：中文括注（当前「任务交接」）；是否加折叠的「和常见做法的区别」（附核实日期与仓库链接）。
 3. 低优先级：其他宿主升级后按 `--probe` 复验，不复用旧结论；Ubuntu/Linux 双平台往返；`plan/golden-squishing-map.md` 稳定期观察点持续观察（未触发实施）。
 
@@ -85,6 +86,7 @@
 ## 交接记录（只记关键动作，≤10 条）
 > 超出先压卡到 `COMPACT_BACKUP.md`；不写日常细节。
 
+- 2026-12-16 OpenCode：发布包实现——`scripts/release.sh`（tag 唯一版本源，tar.gz / zip / SHA256SUMS + `.skill-release`）；`install.sh` 发布源识别（记 version、可登记）；`handoff.sh` 发布源 `--syncall` / `--printpath`；selftest 100 PASS / 0 FAIL / 1 SKIP；文档与 README 同步；提交 `63b5b3f`。
 - 2026-12-16 OpenCode：README 美化与封面定稿——新增 `assets/readme-banner.svg`（1200×400，轻/稳/准三句，右侧收工→交接卡四节（现在在哪/下一步/MEMORY 提炼/坑与约束）→接手）；首屏去居中标语与 mermaid、亮点补「一个目录」与差异句；核实 7 个同类仓库（门禁/密钥/自测/实测有对标，固定目录布局+迁移与返工信号未见）后改写文案；提交 `ed27f5d` / `ea79fde` / `0736fc9`（封面加宽卡片留白）。
 - 2026-12-15 OpenCode：借鉴 Hindsight 收敛（P1 卡片证据锚点/×N/推断标记；P2 selftest 派生文档漂移自测；P3 密钥扫描扩面到带 scope 标记文档 + 卡片不授权；P4 安装副本 `.skill-manifest` 与覆盖前备份；P5 `--observe R` 返工信号）；selftest 91 PASS / 0 FAIL / 1 SKIP；文档同步 SKILL/README/DESIGN/COMMANDS/CHECK/HELP/PROBE/templates；安装副本内 selftest 复验补修 `install.sh` 非 git 源/校验排除 `.skill-manifest`（`b9089d4`）；观察点表/文档头日期/PROJECT_RULES 同步。
 - 2026-12-07 OpenCode：修复坑计数盲区——`scripts/handoff.sh` / `scripts/selftest.sh` 的「坑与约束」计数同时接受 `- ` 与 `1. ` 顶层条目；新增 11 条编号坑 WARN / 10 条编号坑不误报两条 selftest；全量 77 PASS / 0 FAIL / 1 SKIP；提交 `8d4a4b8`；Qoder 2 个 probe 测试会话已由用户 UI 删除（`17cd1f2`）。
@@ -94,5 +96,4 @@
 - 2026-12-03 zcode：ZCode 4.1.2 重装后 `--probe --live` 复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认 `.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记（注册表 7 条）；能力表 ZCode 行与计划产出行更新；测试残留 `.zcode/plans` 已删并加入 `.gitignore`。
 - 2026-12-03 ZCode/cc-haha：收工交 cc-haha 接力；下一步优先在临时项目验证 cc-haha L110（`plansDirectory` 相对路径）并回填能力表。
 - 2026-12-03 ZCode/Windows：修复 selftest 在安装副本内递归触发 `--save` 自测（`HANDOFF_SELFTEST_DONE` 守卫；PROMPT 缺失改 SKIP；`--syncall` 非源仓库用例）；7 份副本 selftest 73 PASS / 0 FAIL；Windows 回归与 `--check` C01–C16 通过。
-- 2026-12-02 Trae CN：装机并补宿主识别——`lib.sh` / `install.sh` / `handoff.sh` 支持 `--host trae` 与 `TRAE_USER_DATA_DIR` 自动识别；selftest 增 4 项；能力表补 Trae 行（S+L1/L2，5/5）；文档举例与安装提示同步。
 <!-- multi-agent-task-handoff: scope=handoff -->

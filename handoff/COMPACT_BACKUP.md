@@ -1,7 +1,7 @@
 # multi-agent-task-handoff · 压卡备份
 
 > 状态历史、已完成归档与逐条变更，2026-10-28 从 CONTEXT.md 原样搬出；当前状态以 [CONTEXT.md](CONTEXT.md) 为准。
-> 最近更新：2026-12-15
+> 最近更新：2026-12-16
 > V3 起文档迁入 `handoff/`；本文件是历史归档，不复制当前状态。
 
 ## 状态历史
@@ -185,5 +185,8 @@
 
 - 2026-12-16 压卡（README 美化）：搬出 1 条最旧交接记录。
   - 交接记录（2026-11-25 cc-haha）：交接状态门禁：新增 `check_handoff_state`（PROMPT 新鲜度/限额/未提交/仓库领先），`--save` 提交前与 `--push` 推送前阻断，`--push --dryrun` 供 `--resume` 只读检查；CHECK 增 C16；selftest 70 PASS（含记录数/缺 PROMPT/save precommit/同提交/60s 容差/100 行边界）；真实复验 3178 FAIL、dsp WARN、KM-office OK。
+
+- 2026-12-16 压卡（发布包实现）：搬出 1 条最旧交接记录。
+  - 交接记录（2026-12-02 Trae CN）：装机并补宿主识别——`lib.sh` / `install.sh` / `handoff.sh` 支持 `--host trae` 与 `TRAE_USER_DATA_DIR` 自动识别；selftest 增 4 项；能力表补 Trae 行（S+L1/L2，5/5）；文档举例与安装提示同步。
 
 <!-- multi-agent-task-handoff: scope=handoff -->
