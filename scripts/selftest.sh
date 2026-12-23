@@ -564,7 +564,8 @@ if command -v git >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
     sec_reg_pass commitref 'token: commit:abc123def456'
     sec_reg_pass cssclass '取样：.ask-doubao-entry-onboarding'
     sec_reg_pass skprefix_letter 'mask-sk-abcdefghijklmnopqrstuvwx'
-    sec_reg_pass skprefix_digit '1s''k-abcdefghijklmnopqrstuvwx'
+    sk_pre='sk-'
+    sec_reg_pass skprefix_digit "1${sk_pre}jvloyhilqoneqmcjvcfzcxvr"
     sec_reg_pass skprefix_underscore '_sk-abcdefghijklmnopqrstuvwx'
     sec_reg_pass skprefix_hyphen '-sk-abcdefghijklmnopqrstuvwx'
   else
