@@ -538,13 +538,35 @@ if command -v git >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
       fi
       rm -f "$sec/handoff/zz-sec-$1.md"
     }
+    sec_reg_fail_type() {
+      printf '%s\n' "$3" > "$sec/handoff/zz-sec-$1.md"
+      sec_type_out=$( cd "$sec" && sh scripts/handoff.sh --push --dryrun 2>&1 ); sec_type_rc=$?
+      if [ "$sec_type_rc" -eq 1 ] \
+        && printf '%s' "$sec_type_out" | grep -q "secret:$2" \
+        && ! printf '%s' "$sec_type_out" | grep -q 'sk-abcdefghijklmnopqrstuvwx'; then
+        ok "密钥模式: $1 阻断且仅报类型"
+      else
+        bad "密钥模式: $1 未阻断/类型不符/泄露 rc=$sec_type_rc"
+      fi
+      rm -f "$sec/handoff/zz-sec-$1.md"
+    }
     sec_reg_fail ghp 'token: ghp_abcdefghijklmnopqrstuvwxyz0123456789'
     sec_reg_fail akia 'aws = AKIAIOSFODNN7EXAMPLE'
     sec_reg_fail privkey '-----BEGIN RSA PRIVATE KEY-----'
     sec_reg_fail access 'access_key = "abcdefgh12345678"'
+    sec_reg_fail_type sk_bol api_key 'sk-abcdefghijklmnopqrstuvwx'
+    sec_reg_fail_type sk_quote api_key '"sk-abcdefghijklmnopqrstuvwx"'
+    sec_reg_fail_type sk_space api_key 'token: sk-abcdefghijklmnopqrstuvwx'
+    sec_reg_fail_type sk_eq api_key 'token=sk-abcdefghijklmnopqrstuvwx'
+    sec_reg_fail_type sk_colon api_key 'token:sk-abcdefghijklmnopqrstuvwx'
     sec_reg_pass templ 'token: ${TOKEN}'
     sec_reg_pass redacted 'token: REDACTED_VALUE'
     sec_reg_pass commitref 'token: commit:abc123def456'
+    sec_reg_pass cssclass '取样：.ask-doubao-entry-onboarding'
+    sec_reg_pass skprefix_letter 'mask-sk-abcdefghijklmnopqrstuvwx'
+    sec_reg_pass skprefix_digit '1s''k-abcdefghijklmnopqrstuvwx'
+    sec_reg_pass skprefix_underscore '_sk-abcdefghijklmnopqrstuvwx'
+    sec_reg_pass skprefix_hyphen '-sk-abcdefghijklmnopqrstuvwx'
   else
     bad "密钥门禁: 临时仓初始化失败"
   fi

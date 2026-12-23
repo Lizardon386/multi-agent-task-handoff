@@ -192,7 +192,7 @@ check_secrets() {
   cs_scan_file() {
     cs_f=$1
     cs_rel=${cs_f#"$cs_dir"/}
-    hits=$(grep -nE 'sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(password|passwd|secret|token|api[_-]?key|access[_-]?key)[[:space:]]*[:=][[:space:]]*["'\'']?[^[:space:]"'\'']{8,}' "$cs_f" 2>/dev/null || true)
+    hits=$(grep -nE '(^|[^A-Za-z0-9_-])sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(password|passwd|secret|token|api[_-]?key|access[_-]?key)[[:space:]]*[:=][[:space:]]*["'\'']?[^[:space:]"'\'']{8,}' "$cs_f" 2>/dev/null || true)
     [ -n "$hits" ] || return 0
     while IFS= read -r hit; do
       [ -n "$hit" ] || continue
