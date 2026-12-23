@@ -1,7 +1,7 @@
 # multi-agent-task-handoff · 上下文与进展
 
 > 多 agent 任务交接：状态写在 `handoff/`，下一个 agent 读卡接手；本卡只记跨机有用的状态与坑。
-> 最近更新：2026-12-16
+> 最近更新：2026-12-23
 > 项目目录：`D:\agent_workspace\multi-agent-task-handoff`
 > 状态锚点：`git log -1 --oneline`；推 GitHub 前 `gh auth status`
 > 验证命令：`git status -sb`；`bash install.sh --dryrun`；`bash scripts/handoff.sh --printpath`；`bash scripts/handoff.sh --syncall --dryrun`
@@ -28,6 +28,7 @@
 > 只写当前状态与在飞文件；已完成项压缩为结果，逐版本流水搬入 `COMPACT_BACKUP.md`；推送状态以 `git status -sb` 为准。
 
 - 已完成：
+  - 2026-12-23：密钥扫描误报修复——`scripts/handoff.sh` 的 `sk-` 正则增加前缀边界（前置字母/数字/`_`/`-` 不命中，独立 `sk-` 仍阻断）；`scripts/selftest.sh` 增 10 条正反用例；selftest 110 PASS / 0 FAIL / 1 SKIP；提交 `b5b7a37`，7 份安装副本同步；KM-office 只读 dryrun 中 `plan/2026-12-08-飞书交互UI取样.md:251` 的密钥误报消失（仍有独立 `prompt-stale`）；能力表 cc-haha `SendSessionMessage` 校正为非同协作组 403。
   - 2026-12-16：README 收尾——H1 中文括注改「多 agent 任务接力」；「这是什么」补折叠块「和常见做法的区别（2026-12-16 核实）」（7 个同类仓库链接、共同点、布局/门禁/观察三行差异与适用提示），差异句补「本机返工信号观察」；selftest 100 PASS / 0 FAIL / 1 SKIP；提交 f865254。
   - 2026-12-16：发布包——新增 `scripts/release.sh`（从 git tag 构建 tar.gz / zip / SHA256SUMS，注入 `.skill-release`；tag 须指向 HEAD、工作树须干净）；`install.sh` 认发布源（`.skill-version` 记 `version=`、可登记 `sync-paths`，`.skill-release` 不复制进副本）；`handoff.sh` 支持发布源 `--syncall` 与 `--printpath`（源行显示 `vX.Y.Z`）；selftest 100 PASS / 0 FAIL / 1 SKIP；文档与 README 加 Releases 入口；已发布 v0.4.1（tag `v0.4.1`，commit `ca3df5f`，GitHub Release 含 tar.gz / zip / SHA256SUMS，远端下载校验并试装通过）。
   - 2026-12-16：README 美化——新增 `assets/readme-banner.svg`（1200×400，轻/稳/准三句 + 收工→卡→接手闭环，卡片列出交接卡四节：现在在哪/下一步/MEMORY 提炼/坑与约束）；首屏去居中标语与 mermaid，亮点补「一个目录」与差异句，不适合补「只想留一张卡、不愿被规定布局」；核实 7 个同类仓库后文案按脚本实际行为写，不称独有。
@@ -42,7 +43,7 @@
   - 更早：密钥门禁（C15）、`plan/` 落点（C14）、`--observe`、selftest 建立；详细流水见 `COMPACT_BACKUP.md`。
 - 进行中：无。
 - 在飞文件（勿动）：无。
-- 维护侧优化：selftest 100 PASS / 0 FAIL / 1 SKIP / CHECK C01–C16 / 卡片新鲜度与密钥门禁（handoff + 带 scope 标记文档）/ 副本覆盖前备份（`.skill-manifest` + backups）/ 计划落点 / 观察 R 返工信号；剩余优化项使用率为 0，不实施。
+- 维护侧优化：selftest 110 PASS / 0 FAIL / 1 SKIP / CHECK C01–C16 / 卡片新鲜度与密钥门禁（handoff + 带 scope 标记文档）/ 副本覆盖前备份（`.skill-manifest` + backups）/ 计划落点 / 观察 R 返工信号；剩余优化项使用率为 0，不实施。
 
 ## 下一步
 > 只写可执行的 1–3 条；不写愿望或背景。
@@ -85,6 +86,7 @@
 ## 交接记录（只记关键动作，≤10 条）
 > 超出先压卡到 `COMPACT_BACKUP.md`；不写日常细节。
 
+- 2026-12-23 Claude Code：收紧密钥扫描误报——`check_secrets()` 的 `sk-` 正则加前缀边界，放行 `.ask-doubao-entry-onboarding` 等前缀误报，独立 `sk-` 仍阻断；selftest 110 PASS / 0 FAIL / 1 SKIP；提交 `b5b7a37`；7 份副本同步；KM-office 只读 dryrun 误报消失（仍有独立 `prompt-stale`）；能力表 cc-haha `SendSessionMessage` 校正为非协作组 403。
 - 2026-12-16 OpenCode：README 收尾——中文括注改为「多 agent 任务接力」；补折叠的「和常见做法的区别（2026-12-16 核实）」（7 个同类仓库链接、共同点、布局/门禁/观察三行对比与适用提示）；提交 `f865254`。
 - 2026-12-16 OpenCode：发布包实现——`scripts/release.sh`（tag 唯一版本源，tar.gz / zip / SHA256SUMS + `.skill-release`）；`install.sh` 发布源识别（记 version、可登记）；`handoff.sh` 发布源 `--syncall` / `--printpath`；selftest 100 PASS / 0 FAIL / 1 SKIP；文档与 README 同步；提交 `63b5b3f`；发布 v0.4.1（tag `v0.4.1`，commit `ca3df5f`），远端下载校验与试装通过。
 - 2026-12-16 OpenCode：README 美化与封面定稿——新增 `assets/readme-banner.svg`（1200×400，轻/稳/准三句，右侧收工→交接卡四节（现在在哪/下一步/MEMORY 提炼/坑与约束）→接手）；首屏去居中标语与 mermaid、亮点补「一个目录」与差异句；核实 7 个同类仓库（门禁/密钥/自测/实测有对标，固定目录布局+迁移与返工信号未见）后改写文案；提交 `ed27f5d` / `ea79fde` / `0736fc9`（封面加宽卡片留白）。
@@ -94,5 +96,4 @@
 - 2026-12-03 Qoder：0.6.1 升级后 `--probe --live` 复验——S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）；L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行更新；2 个测试会话已由用户在 UI 删除。
 - 2026-12-03 cc-haha：L110 临时项目实跑通过——计划落 `<临时项目>/plan/<随机名>.md`，默认库无文件，会话存储可按 cwd 编码反查；能力表 cc-haha 行更新为 ✅ S08+L110；临时项目已删。
 - 2026-12-03 zcode：ZCode 4.1.2 重装后 `--probe --live` 复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认 `.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记（注册表 7 条）；能力表 ZCode 行与计划产出行更新；测试残留 `.zcode/plans` 已删并加入 `.gitignore`。
-- 2026-12-03 ZCode/cc-haha：收工交 cc-haha 接力；下一步优先在临时项目验证 cc-haha L110（`plansDirectory` 相对路径）并回填能力表。
 <!-- multi-agent-task-handoff: scope=handoff -->

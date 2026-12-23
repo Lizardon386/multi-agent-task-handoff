@@ -192,4 +192,7 @@
 - 2026-12-16 压卡（README 收尾）：搬出 1 条最旧交接记录。
   - 交接记录（2026-12-03 ZCode/Windows）：修复 selftest 在安装副本内递归触发 `--save` 自测（`HANDOFF_SELFTEST_DONE` 守卫；PROMPT 缺失改 SKIP；`--syncall` 非源仓库用例）；7 份副本 selftest 73 PASS / 0 FAIL；Windows 回归与 `--check` C01–C16 通过。
 
+- 2026-12-23 压卡（密钥扫描误报）：搬出 1 条最旧交接记录。
+  - 交接记录（2026-12-03 ZCode/cc-haha）：收工交 cc-haha 接力；下一步优先在临时项目验证 cc-haha L110（`plansDirectory` 相对路径）并回填能力表。
+
 <!-- multi-agent-task-handoff: scope=handoff -->
