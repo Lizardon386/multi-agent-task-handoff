@@ -2,10 +2,9 @@
 
 > 面向改这套协议的人：为什么交接文档固定在 `handoff/`、GitHub 项目 README 固定在根（非 GitHub 按需）、设计/方案类在 `docs/`，以及项目与工作区根怎么分、命令如何收敛、宿主差异如何驱动自动化。
 > 状态：已采纳（v4）
-> 最近更新：2026-12-16
+> 最近更新：2026-12-28
 
 ## 文档
-> 只列主要文档与阅读对象；完整索引见 CONTEXT；不复制正文。
 
 | 文档 | 阅读对象 | 内容 |
 |---|---|---|
@@ -17,24 +16,20 @@
 完整文档表（含 PROMPT、SKILL、HELP、压卡备份）见 [CONTEXT.md](../handoff/CONTEXT.md)。
 
 ## 摘要（Summary）
-> 只写问题、方案和为什么现在做。
 
-agent 的上下文易失：换 agent、换宿主、换机器后，接盘的人只能从目录和上一任留下的只言片语猜。这个 skill 把“现在到哪了”写成项目内 `handoff/` 的固定文档，让任何 agent 读文件即可接手；同时用统一布局、显式命令和宿主能力表，把文档整理、交接和宿主差异从“靠记忆”变成“可检查、可迁移的流程”。
+换 agent、换宿主或换机器后，上下文窗口里的决策理由和进度随之消失。这个 skill 用项目内固定的 `handoff/` 文档（`CONTEXT.md` 状态 + `PROMPT.md` 指针）承载交接现场，配合统一布局、显式命令和 `$AGENT_CONFIG` 能力表，把文档整理、交接和宿主差异从“靠记忆”变成“可检查、可迁移的流程”，且不装钩子、不起后台服务。
 
 ## 背景与问题（Motivation）
-> 只写问题、影响与约束。
 
-agent 的上下文是易失的：换 agent、换宿主、换机器，接盘的人只能从目录和上一任留下的只言片语猜。靠人记会漏，靠常驻强制会拖慢每轮，靠文档自身又会写成日志；所以需要一个目录内、任何 agent 都能读的最小协议。
+会话压缩或换人后，“为什么这么定、哪些路已经试过”最先丢失，只靠人记会漏；用常驻看门狗或全局钩子强制落盘又会拖慢每轮对话，放任交接文档自生长则会写成流水账。因此需要一个落在项目目录内、任何 agent 都能核对的最小协议。
 
 ## 目标与非目标（Goals / Non-Goals）
-> 只写可验证的目标与明确的非目标。
 
 - 目标：所有项目同一套文档布局——GitHub 项目 README 固定在项目根（非 GitHub 按需），设计/方案/指导类在 `docs/`，交接文档在 `handoff/`；交接只发状态和指针；能自动的自动做，做不到的明确列给用户；宿主差异不写进协议正文。
 - 约束：不装常驻服务、不装钩子、不写宿主全局规则、不内嵌模型调用；git 可选；任何 agent 读文件即可介入。
 - 非目标：自动记忆、会话回放、AI 摘要、向量检索、强制合规、命令叠加。
 
 ## 方案（Proposal）
-> 只写整体思路与关键设计，不写实现流水账。
 
 ### 核心设计
 
@@ -123,7 +118,7 @@ flowchart LR
 |---|---|
 | 写入根 | 项目目录；工作区根永远不直接写 `handoff/` |
 | 文档路径 | 根 `README.md`（GitHub 项目；其他按需）；`docs/<设计/方案/指导>.md`（含可选 `docs/COMMANDS.md`）；`handoff/{CONTEXT,PROMPT,COMPACT_BACKUP}.md` |
-| 归属标记 | 末行隐藏注释 `scope=root\|docs\|handoff`；目录必须与 scope 一致；无标记文档协议只读 |
+| 归属标记 | 末行隐藏注释 `scope=root\|docs\|handoff\|plan`；目录必须与 scope 一致；无标记文档协议只读 |
 | 冲突 | 目标已存在且非本协议生成 → 停，不覆盖、不换路径 |
 | 交接卡 | CONTEXT ≤100 行；交接记录 ≤10 条；坑类别 ≤10；MEMORY 提炼只放影响下一家的规则；只记关键动作 |
 | PROMPT | 每次覆盖；带生成时间；默认 gitignore（`--check` 查未忽略/已跟踪，`--fix` 补规则或取消跟踪）；不写真实会话 ID |
@@ -136,7 +131,7 @@ flowchart LR
 | 一个写者 | 同一项目同一时间一个 agent 写；交接后旧 agent 停写 |
 | 跨任务规则 | 项目目录 → 父目录 → `$AGENT_CONFIG/PROJECT_RULES.md` |
 | 能力表 | `$AGENT_CONFIG/AGENT_CAPABILITIES.md`；差异表驱动，协议不写宿主分支；Host/版本只记宿主/框架，Provider/模型进本机环境；`--probe` 按 `assets/PROBE.md` 固定清单执行 |
-| 机器级状态 | `config.toml`、`AGENT_CAPABILITIES.md`、`sync-paths` 统一放 `$AGENT_CONFIG`；工作区根只放规则与入口 |
+| 机器级状态 | `config.toml`、`AGENT_CAPABILITIES.md`、`sync-paths`、`OBSERVATIONS.md`、`backups/` 统一放 `$AGENT_CONFIG`；工作区根只放规则与入口 |
 | 触发分层 | 上下文注入（`AGENTS.md` 读序）+ 显式命令（接手/收工，含副本同步与 push）；无后台触发；`AGENTS.md` 只做指针 |
 | 换机迁移 | 能力表整表带走，只重填「本机环境」块；`AGENTS.md` / `PROJECT_RULES.md` 复制；`sync-paths` 与宿主 memory 不带；`config.toml` 只改 workspace |
 | 迁移范围 | 所有项目级文档按角色迁移：README（若存在）留根；设计/方案/指导类进 `docs/`；交接类进 `handoff/`；客制化名同样按类迁移，不留在根 |
@@ -186,9 +181,9 @@ flowchart LR
 - 已删除钩子；worktree、外部宿主或本地 git 配置都不再影响同步与 push。
 - 模板只播种、不覆盖：缺失的 `AGENT_CAPABILITIES.md` / `AGENTS.md` / `PROJECT_RULES.md` 可确认后从模板创建；已存在的不改写，只报过期。
 - 文档只留单一事实源：协议在 `SKILL.md`、取舍在 `docs/DESIGN.md`、状态在 `handoff/CONTEXT.md`；其他文件用指针，不复制正文。
-- 文档头块统一：用途 → 阅读对象 → 最近更新/生成时间 → 项目目录 → 源/生成关系；正文不重复这些元数据。
+- 文档头块统一：标题 → 用途一句话 →（可选状态）最近更新日期 → `## 文档` 表；正文不重复头块元数据。
 - 文档分工：README 只答“是什么 / 怎么用”，COMMANDS 只答命令参考，SKILL 只答“怎么做”，DESIGN 只答“为什么”，CONTEXT 只答“现在在哪”；进度与待办只进 CONTEXT。
-- 命令参考只进 `docs/COMMANDS.md`；README 只留工作流，DESIGN 只留取舍，SKILL 只留协议；COMMANDS 仅在用户明确要求时生成。
+- 完整命令参考只进 `docs/COMMANDS.md`；README 只留工作流与常用终端入口（参数细节指向 COMMANDS），DESIGN 只留取舍，SKILL 只留协议；COMMANDS 仅在用户明确要求时生成。
 - 别名与命令并列写作「别名 / 命令」（斜杠两侧空格，命令用反引号）；同义别名列举写作「接盘/接手」（不加空格）。
 - `--printpath` 是视图不是存储：现读环境变量、`.skill-version`、`git config`，不生成缓存文件。
 - 批量循环只用 POSIX sh 内建（`while read`、`printf '%.7s'`）：Git Bash 每个外部进程约 0.9 秒，副本多时会把同步拖慢。
@@ -213,7 +208,6 @@ flowchart TD
 guard 只写 `## 文档` 表；init 只从模板新增；两者都不恢复正文。
 
 ## 备选方案（Alternatives）
-> 只写考虑过但没选的方案与原因；已实施后废弃的方案见附录 C「已废弃方案」。
 
 | 考虑过的方案 | 为什么没选 | 现在的选择 |
 |---|---|---|
@@ -227,7 +221,6 @@ guard 只写 `## 文档` 表；init 只从模板新增；两者都不恢复正�
 | 工作区根当产物根 | 会把 `handoff/` 写到容器 | 工作区根只做容器 |
 
 ## 风险、代价与缓解（Risks / Drawbacks）
-> 只写最坏情况、代价与缓解。
 
 | 风险 / 代价 | 影响 | 缓解 / 接受理由 |
 |---|---|---|
@@ -240,7 +233,6 @@ guard 只写 `## 文档` 表；init 只从模板新增；两者都不恢复正�
 | 跨会话消息队列 | `queued` ≠ 已消费；stopped 不唤醒 | 发送后 `WaitSessions` / `ReadSession` 读回，不以入队为成功 |
 
 ## 开放问题（Open Questions）
-> 只写还没定的设计问题，不写待办。
 
 - [ ] Ubuntu/Linux、非 git、空格路径是否全部成立？
 - [ ] 其他宿主 `--post --new` 的落点与读回是否可用？
@@ -249,7 +241,6 @@ guard 只写 `## 文档` 表；init 只从模板新增；两者都不恢复正�
 - [ ] 配置 schema 变化是否需要版本号 + 迁移机制？
 
 ## 决策与后果（Decision / Consequences）
-> 只写最终决策与后果。
 
 | 决策 | 理由 | 后果 / 代价 |
 |---|---|---|
@@ -269,10 +260,9 @@ guard 只写 `## 文档` 表；init 只从模板新增；两者都不恢复正�
 | memory 只读提升 | 保持 `CONTEXT.md` 是唯一可移植真源 | 宿主记忆的细节不自动搬运 |
 | 归属标记用末行隐藏注释 | 不污染公开页面；机器可读；无标记即项目自有 | 旧文档未标记时只能靠角色与用户确认 |
 | 安装只认当前宿主 | 不替没打开它的 agent 铺副本 | 换宿主要重跑一次 |
-| 自动化只留机械动作 | 提示层（入口文件、模型遵守）不可靠；v1 的强制层已证明成本高于收益 | 需要保证的动作靠显式命令；git hook 只作可选加速 |
+| 自动化只留机械动作 | 提示层（入口文件、模型遵守）不可靠；v1 的强制层已证明成本高于收益 | 需要保证的动作靠显式命令，不依赖 git hook |
 
 ## 附录 A：架构与目录（可选）
-> 只写架构、目录与模块接缝。
 
 ### 仓库布局
 
@@ -282,8 +272,9 @@ multi-agent-task-handoff/
 ├─ install.sh               # 只安装：宿主识别、target、注册表
 ├─ 安装.bat                  # Windows 安装入口
 ├─ scripts/
-│  ├─ handoff.sh            # 运行时：--printpath / --doc [--guard|--init] [--target DIR] / --syncall / --push / --save / --gear（读写挡位）
+│  ├─ handoff.sh            # 运行时：--printpath / --doc / --syncall / --push / --save / --gear / --observe
 │  ├─ lib.sh                # 共享：配置 / 宿主 / 路径函数
+│  ├─ selftest.sh           # 自测：提交与同步前检查（--save / --syncall 自动调用）
 │  ├─ release.sh            # 维护者发布：从 git tag 构建 tar.gz / zip / SHA256SUMS
 │  └─ 运行时.bat             # Windows 运行时入口
 ├─ LICENSE
@@ -303,22 +294,23 @@ multi-agent-task-handoff/
 
 ### 机器级状态统一放 `$AGENT_CONFIG`
 
-按作用域归属，不按文件类型：
+按作用域归属，不按文件类型；`$AGENT_CONFIG` 内统一放机器级状态：
 
 | 文件 | 归属 | 位置 |
 |---|---|---|
 | `config.toml` | 用户/机器偏好 | `$AGENT_CONFIG/` |
 | `AGENT_CAPABILITIES.md` | 各宿主能力实测缓存 | `$AGENT_CONFIG/` |
 | `sync-paths` | 本机安装目录注册表 | `$AGENT_CONFIG/` |
+| `OBSERVATIONS.md` | 本机 skill 使用观察记录（不随换机迁移） | `$AGENT_CONFIG/` |
 | `backups/` | 安装副本本地改动备份（不自动清理） | `$AGENT_CONFIG/` |
-| `PROJECT_RULES.md` / `AGENTS.md` | 工作区跨任务规则与入口指针 | 工作区根 |
-| `handoff/*` | 任务状态 | 项目目录 |
+| `PROJECT_RULES.md` / `AGENTS.md` | 工作区跨任务规则与入口指针（不属于机器级状态） | 工作区根 |
+| `handoff/*` | 任务状态（不属于机器级状态） | 项目目录 |
 
 - `$AGENT_CONFIG`：Linux/macOS `${XDG_CONFIG_HOME:-$HOME/.config}/multi-agent-task-handoff`；Windows `%APPDATA%\multi-agent-task-handoff`；可用 `AGENT_CONFIG` 覆盖。
 - `sync-paths` 是“一行一个安装目录”的纯文本，由 `install.sh` 追加；`scripts/handoff.sh --syncall` 是唯一读取路径。
 - `--syncall` 只允许从源仓库或发布包解压目录运行（后者以 `.skill-release` 的 `commit` 为对齐目标）：安装副本没有 HEAD，强行同步会把所有副本写成 `commit=unknown`，等于降级。对齐是整体重装；覆盖前按 `.skill-manifest` 校验本地改动，有改动先备份到 `$AGENT_CONFIG/backups/`，再整体重装（不自动清理备份）。
 - 旧位置 `<repo>/.skill-sync-paths` 由 `install.sh` 一次性迁到新位置后删除。
-- 三者不合并成一个文件：偏好（人工低频编辑）、能力缓存（Markdown 表）、注册表（工具追加、可重建）的写入者和失败域不同，合并会让 bash 解析变脆，并把“装到哪”和“同步哪些”绑在一起。
+- 核心配置文件不合并成一个文件：偏好（`config.toml`，人工低频编辑）、能力缓存（`AGENT_CAPABILITIES.md`，Markdown 表）、注册表（`sync-paths`，工具追加、可重建）的写入者和失败域不同，合并会让 bash 解析变脆，并把“装到哪”和“同步哪些”绑在一起；`OBSERVATIONS.md`（追加日志）与 `backups/`（备份目录）也各自独立存放。
 - `config.toml` 只放用户选择；可推导的运行时状态（宿主、副本版本、各路径）不写入配置，由 `--printpath` 现算；不设无消费者的 `version` 字段，需要迁移时再加带迁移逻辑的版本号。
 - 挡位：`[defaults]` 下的键；显式参数覆盖；`--gear` 可读写，键/默认值/允许值由 `scripts/lib.sh` 映射驱动，`--gear list` 查看，非法值不修改。
 
@@ -329,10 +321,9 @@ multi-agent-task-handoff/
 3. **CONTEXT ↔ PROMPT**：CONTEXT 人维护；PROMPT 自动生成，冲突以 CONTEXT 为准。
 4. **能力表 ↔ 自动化**：建会话/绑定目录/切目录/UI 打开/文件迁移/会话搬运分级；未知按手动；测试矩阵见 `assets/PROBE.md`。
 5. **memory ↔ 交接**：只读提升；不复制、不写回；位置与读取方式查能力表「memory 读取」。
-6. **归属标记 ↔ 目录**：标记声明 scope（root/docs/handoff），所在目录必须一致；无标记文档归项目所有，协议只读。
+6. **归属标记 ↔ 目录**：标记声明 scope（root/docs/handoff/plan），所在目录必须一致；无标记文档归项目所有，协议只读。
 
 ## 附录 B：测试、发布与运维（可选）
-> 只写验证、发布、回滚与维护流程。
 
 面向直接改这个仓库的人，不面向任务使用者。日常只有三件事：提交、推送、同步副本。
 
@@ -406,7 +397,6 @@ flowchart LR
 - 已发布 tag 不移动、不重打；发错则修好后发下一个版本并在 release notes 说明。
 
 ## 附录 C：版本与演进（可选）
-> 只列主版本；小版本进 CONTEXT / COMPACT_BACKUP。
 
 旧版代码已从工作树删除；这里只留设计演进。2026-10-29 公开发布前用 git-filter-repo 脱敏重写历史，旧哈希失效。
 
@@ -451,6 +441,7 @@ flowchart LR
 注：v3 否决的是把 `docs/` 当交接文档目录（`docs/handoff/`）；v4 的 `docs/` 只放设计/方案/指导类，交接文档仍固定在 `handoff/`，两者不冲突。
 
 ## 附录 D：术语（可选）
+
 > 只定义容易混淆的词；不写同义词表。
 
 | 术语 | 定义 | 不是什么 |

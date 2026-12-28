@@ -1,7 +1,7 @@
 # multi-agent-task-handoff · 压卡备份
 
 > 状态历史、已完成归档与逐条变更，2026-10-28 从 CONTEXT.md 原样搬出；当前状态以 [CONTEXT.md](CONTEXT.md) 为准。
-> 最近更新：2026-12-16
+> 最近更新：2026-12-28
 > V3 起文档迁入 `handoff/`；本文件是历史归档，不复制当前状态。
 
 ## 状态历史
@@ -194,5 +194,27 @@
 
 - 2026-12-23 压卡（密钥扫描误报）：搬出 1 条最旧交接记录。
   - 交接记录（2026-12-03 ZCode/cc-haha）：收工交 cc-haha 接力；下一步优先在临时项目验证 cc-haha L110（`plansDirectory` 相对路径）并回填能力表。
+
+- 2026-12-25 压卡（工作区规则收尾）：搬出 1 条最旧交接记录。
+  - 2026-12-03 zcode：ZCode 4.1.2 重装后 `--probe --live` 复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认 `.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记（注册表 7 条）；能力表 ZCode 行与计划产出行更新；测试残留 `.zcode/plans` 已删并加入 `.gitignore`。
+
+## 已完成流水（2026-12-25 自 CONTEXT「现在在哪」搬出）
+
+- 2026-12-23：密钥扫描误报修复——`scripts/handoff.sh` 的 `sk-` 正则增加前缀边界（前置字母/数字/`_`/`-` 不命中，独立 `sk-` 仍阻断）；`scripts/selftest.sh` 增 10 条正反用例；selftest 110 PASS / 0 FAIL / 1 SKIP；提交 `b5b7a37`，7 份安装副本同步；KM-office 只读 dryrun 中 `plan/2026-12-08-飞书交互UI取样.md:251` 的密钥误报消失（仍有独立 `prompt-stale`）；能力表 cc-haha `SendSessionMessage` 校正为非同协作组 403。
+- 2026-12-16：README 收尾——H1 中文括注改「多 agent 任务接力」；「这是什么」补折叠块「和常见做法的区别（2026-12-16 核实）」（7 个同类仓库链接、共同点、布局/门禁/观察三行差异与适用提示），差异句补「本机返工信号观察」；selftest 100 PASS / 0 FAIL / 1 SKIP；提交 f865254。
+- 2026-12-16：发布包——新增 `scripts/release.sh`（从 git tag 构建 tar.gz / zip / SHA256SUMS，注入 `.skill-release`；tag 须指向 HEAD、工作树须干净）；`install.sh` 认发布源（`.skill-version` 记 `version=`、可登记 `sync-paths`，`.skill-release` 不复制进副本）；`handoff.sh` 支持发布源 `--syncall` 与 `--printpath`（源行显示 `vX.Y.Z`）；selftest 100 PASS / 0 FAIL / 1 SKIP；文档与 README 加 Releases 入口；已发布 v0.4.1（tag `v0.4.1`，commit `ca3df5f`，GitHub Release 含 tar.gz / zip / SHA256SUMS，远端下载校验并试装通过）。
+- 2026-12-16：README 美化——新增 `assets/readme-banner.svg`（1200×400，轻/稳/准三句 + 收工→卡→接手闭环，卡片列出交接卡四节：现在在哪/下一步/MEMORY 提炼/坑与约束）；首屏去居中标语与 mermaid，亮点补「一个目录」与差异句，不适合补「只想留一张卡、不愿被规定布局」；核实 7 个同类仓库后文案按脚本实际行为写，不称独有。
+- 2026-12-15：借鉴 Hindsight 收敛（P1–P5）——卡片证据锚点 / ×N / 推断标记；selftest 增派生文档漂移自测（HELP/CHECK/gear/模板）；密钥扫描扩到带 scope 标记文档 + 卡片不授权；安装副本 `.skill-manifest` 与覆盖前备份到 `$AGENT_CONFIG/backups/`；`--observe R` 返工信号；selftest 91 PASS / 0 FAIL / 1 SKIP；观察点表、文档头日期与工作区 PROJECT_RULES 同步。
+- 2026-12-07：修复坑计数盲区（`handoff.sh` / `selftest.sh` 同时接受 `- ` 与 `1. ` 顶层条目）；新增 11 条编号坑 WARN / 10 条编号坑不误报两条 selftest，全量 77 PASS / 0 FAIL / 1 SKIP；Qoder 2 个 probe 测试会话已由用户 UI 删除。
+- 2026-12-04：OpenCode `--probe --live` 复验（OpenChamber 2.8.2 + OpenCode 2.4.4，PATH CLI、无 managed runtime）：S+L1/L2 全项通过，L103/L104/L105/L106/L107/L109/L110 均过；`session.status`/`messages.directory` 与 `pwd` 一致（旧滞后修复）；memory 改为 `openchamber_memory` 工具（0 条）；plan agent 会话内计划不落文件、无 `plansDirectory`/默认库，L110 协议写 `plan/`；K03 fork 独立；能力表 OpenCode 6 行更新（含新增计划产出行）。
+- 2026-12-03：Qoder 0.6.1（stable dcbbc67）`--probe --live` 复验：S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）、L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行已更新。
+- 2026-12-03：ZCode 4.1.2 重装复验（S+L1/L2 5/5、L103/L104 ⛔、L110 协议计划落临时项目 `plan/`、宿主默认计划库 `<项目>/.zcode/plans/`、K03 fork 独立）；`install.sh` 重新登记，注册表 7 条；跨宿主 7 份副本 selftest 全 PASS（73 PASS / 0 FAIL / 3 SKIP）；修复 selftest 在安装副本内递归触发 `--save` 自测（`HANDOFF_SELFTEST_DONE` 守卫，`08c09b8`）；Windows 回归（空格路径、非 git、CRLF、`运行时.bat`、`%APPDATA%`）通过。
+- 2026-12-03：cc-haha L110 临时项目实跑通过（计划落 `<临时项目>/plan/<随机名>.md`，默认库无文件，会话存储按 cwd 编码可反查）；能力表 cc-haha 计划产出行 ✅ S08+L110。
+- 2026-12-02：Trae CN 宿主识别与安装（`--host trae` / `TRAE_USER_DATA_DIR`；selftest +4；能力表 5/5）。
+- 2026-11-25：交接状态门禁 `check_handoff_state`（PROMPT 新鲜度/限额/未提交/领先）接入 `--save` / `--push`；CHECK 增 C16。
+
+## 交接记录搬出（2026-12-28 自 CONTEXT 压卡搬出）
+
+- 2026-12-03 cc-haha：L110 临时项目实跑通过——计划落 `<临时项目>/plan/<随机名>.md`，默认库无文件，会话存储可按 cwd 编码反查；能力表 cc-haha 行更新为 ✅ S08+L110；临时项目已删。
 
 <!-- multi-agent-task-handoff: scope=handoff -->

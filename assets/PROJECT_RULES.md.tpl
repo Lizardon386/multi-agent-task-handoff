@@ -17,7 +17,7 @@
 - 改通用文档前问：**这条换个宿主还成立吗？** 不成立就写进能力表。
 - 不改协议适配本机环境；缺能力就在能力表标 🟡/⛔，不改 `SKILL.md` 流程去绕。
 - `--doc` 只处理布局/标记/迁移造成的链接；文档原有死链、旧路径与历史内容不改，另列报告。
-- `--doc` 不默认生成 README：仅 GitHub remote 或用户确认要发布时生成；CONTEXT 仍必生成；不重建/还原缺失文档。
+- `--doc` 默认 guard 不生成文档；`--doc --init` 才新增缺失文档（CONTEXT 必生成，README 仅 GitHub 项目或用户确认要发布时生成），不重建/还原缺失文档。
 - `--doc` 先跑 `scripts/handoff.sh --doc --guard`；guard 只删 `## 文档` 表失效协议行，其余只报告；内容创建只走 `--doc --init`（只新增、显式确认）。
 - 衍生挡位统一 `--命令 [--模式 ...]`；默认值放 `[defaults].<命令>`，`--gear` 可改；标题/HELP 写全签名。
 
@@ -35,10 +35,10 @@
 
 - 工作区根 = `$AGENT_WORKSPACE`；未设置时 `$HOME/agent_workspace`（Windows `%USERPROFILE%\agent_workspace`）；本机自定义写在 `$AGENT_CONFIG/config.toml`。工作区根只存放项目目录，不直接写 `handoff/`。
 - 产物落在 `<工作区根>/<项目名>/`；纯问答可留临时目录；不要把产物散落到其他盘符、用户目录或会话临时目录；不搬 agent 应用内部缓存。
-- 计划产出 `plan/` 默认不进版本库；git 项目在 `.gitignore` 加 `plan/`，非 git 项目无需。
+- 计划产出放 `plan/`；是否加入 `.gitignore` 由用户按项目需要决定，协议不自动改 `.gitignore`。
 - 同主题项目用不同子目录区分，不覆盖既有产物。
 - 换机/交接：复制本文件和 `AGENTS.md` 到新工作区根；能力表整表复制到 `$AGENT_CONFIG/AGENT_CAPABILITIES.md`（覆盖模板；`install.sh` 只在文件不存在时播种），只重填「本机环境」块；`sync-paths` 不带，由新机器 `install.sh` 重建；改 `config.toml` 的 workspace 后按其低成本项复验。
-- 机器级状态（`config.toml`、`AGENT_CAPABILITIES.md`、`sync-paths`）只在 `$AGENT_CONFIG`（Linux/macOS `${XDG_CONFIG_HOME:-$HOME/.config}/multi-agent-task-handoff`；Windows `%APPDATA%\multi-agent-task-handoff`），不进工作区根或仓库。
+- 机器级状态（`config.toml`、`AGENT_CAPABILITIES.md`、`sync-paths`、`OBSERVATIONS.md`、`backups/` 等）放在 `$AGENT_CONFIG`（Linux/macOS `${XDG_CONFIG_HOME:-$HOME/.config}/multi-agent-task-handoff`；Windows `%APPDATA%\multi-agent-task-handoff`），不进工作区根或仓库。
 
 ## 维护
 

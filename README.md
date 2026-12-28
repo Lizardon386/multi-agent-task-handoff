@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme-banner.svg" alt="multi-agent-task-handoff：换 agent、换宿主、换个会话，不用从头讲，接着干。轻：仅依赖 shell，无服务无钩子，仅显式运行，接手只读两张卡；稳：模板规范、结构稳定，单写者，冲突就停不覆盖，带密钥就拦；准：16 项体检能查能修，收工提炼宿主记忆，踩过的坑不再犯。右侧卡片列出交接卡四节：现在在哪、下一步、MEMORY 提炼、坑与约束。" width="100%">
+  <img src="assets/readme-banner.svg" alt="multi-agent-task-handoff：换 agent、换宿主、换个会话，不用从头讲，接着干。轻：仅依赖 shell，无服务无钩子，仅显式运行，接手只读两张卡；稳：模板规范、结构稳定，单写者，冲突就停不覆盖，带密钥就拦；准：16 项体检能查，可修项能修，收工提炼宿主记忆，踩过的坑不再犯。右侧卡片列出交接卡四节：现在在哪、下一步、MEMORY 提炼、坑与约束。" width="100%">
 </p>
 
 # multi-agent-task-handoff（多 agent 任务接力）
@@ -10,9 +10,9 @@
   <img src="https://img.shields.io/badge/runtime-POSIX%20shell%20%C2%B7%20git%20%E5%8F%AF%E9%80%89-lightgrey?style=flat-square" alt="Runtime: POSIX shell, git optional">
 </p>
 
-[这是什么](#这是什么) · [快速开始](#快速开始) · [常用场景](#常用场景) · [边界与注意事项](#边界与注意事项) · [常见问题](#常见问题)
+[这是什么](#这是什么) · [快速开始](#快速开始) · [常用场景](#常用场景) · [仓库结构](#仓库结构与模块) · [边界与注意事项](#边界与注意事项) · [常见问题](#常见问题)
 
-> 本文件是项目根 `README.md`；GitHub 首页直接显示它，不生成副本。最近更新：2026-12-16。
+> 本文件是项目根 `README.md`；GitHub 首页直接显示它，不生成副本。最近更新：2026-12-28。
 
 ## 这是什么
 
@@ -28,24 +28,59 @@ agent 的上下文是易失的。换一个 agent、换一个宿主、隔一天�
 
 写一份 Markdown 交接卡本身并不新鲜；这里多做的是把**项目文档布局与旧项目迁移**、**提交前检查**和**本机返工信号观察**一并纳入同一套协议。
 
-<details>
-<summary>和常见做法的区别（2026-12-16 核实）</summary>
+```mermaid
+flowchart LR
+  root(["multi-agent-task-handoff"])
+  root --> fit["适合"]
+  root --> nf["不适合"]
+  fit --> f1["一个任务跨多个 agent 实例，或在不同宿主之间转手"]
+  fit --> f2["留下：为什么这么定、下一步做什么、哪些别动"]
+  fit --> f3["交接可检查、可迁移，而不是靠记忆"]
+  nf --> n1["纯问答、一次性脚本"]
+  nf --> n2["已有完善工单/项目管理流程，且不需 agent 读上下文"]
+  nf --> n3["只想保留一张交接卡，不愿被规定文档布局"]
+
+  classDef hub fill:#0b6e5f,stroke:#0b6e5f,color:#ffffff
+  classDef good fill:#e6f4f0,stroke:#0b6e5f,color:#0b3d35
+  classDef warn fill:#fdf3e3,stroke:#c47d20,color:#7a4308
+  class root hub
+  class fit,f1,f2,f3 good
+  class nf,n1,n2,n3 warn
+  linkStyle default stroke:#8c9bab,stroke-width:1.5px
+```
+
+## 同类SKILL摸底对比（2026-12-16 核实）
 
 2026-12-16 抽查了 GitHub 上 7 个同类仓库：[cross-agent-handoff](https://github.com/kristianrolando/cross-agent-handoff)、[claude-code-handoff-skill](https://github.com/ostikwhy-blip/claude-code-handoff-skill)、[agent-handoff](https://github.com/Camji55/agent-handoff)、[context-os](https://github.com/pokhrelboss/context-os)、[agenthandoff](https://github.com/srinixrao/agenthandoff)、[handoff](https://github.com/YourAKShaw/handoff)、[sync-context](https://github.com/yutaoshao/agent-skills)。共同点已经不少：一份 Markdown 交接文件、跨 agent 读取、靠项目工作树续接而不搬聊天记录；有的还带写入核对、CI、可选 pre-commit hook、密钥扫描或 hook 自动快照。下面只列这次抽查里本项目额外纳入协议的做法——是设计取舍，不是优劣判断；依据是各仓库的公开文档与文件树，未逐一部署实测。
 
-| 本项目做法 | 这 7 个仓库的做法（抽查所见） |
-|---|---|
-| 固定整套项目布局：根 `README.md`、`docs/`、`plan/`、`handoff/` 与 scope 标记；旧布局、宿主默认计划库由 `--doc` 迁移，冲突就停 | 交接文件/目录各选各的约定（根 `HANDOFF.md`、`.handoff/CONTEXT.md`、`.context/`、`CONTEXT.md` + `context/`）；未见整套布局、scope 标记与迁移约定 |
-| 门禁不装钩子，放在显式命令里：`--save` / `--push` 提交与推送前跑密钥扫描、卡片新鲜度检查与自测，不过就拦 | 有写入核对、validate/CI、可选 pre-commit hook、密钥扫描等（如 sync-context 可用可选 pre-commit hook 拦提交，context-os 带密钥检查） |
-| 机器级观察 `--observe`：协议命令出现 L2/L3 异常或 R 返工信号时追加到本机 `OBSERVATIONS.md`，`--gear observe=off` 可关 | 未见等价的本机返工信号观察机制 |
+```mermaid
+flowchart LR
+  root(["同类摸底对比"])
+  root --> proj["本项目做法"]
+  root --> other["7 个仓库（抽查）"]
+
+  proj --> p1["固定整套布局：4 目录 + scope，--doc 迁移，冲突就停"]
+  proj --> p2["门禁不装钩子：--save / --push 查密钥、新鲜度、自测"]
+  proj --> p3["观察 --observe：记 L2/L3 与 R 信号到本机，可关"]
+
+  other --> o1["布局各选各的（HANDOFF / .context 等），无整套迁移"]
+  other --> o2["有写入核对、validate/CI、可选 hook 或密钥检查"]
+  other --> o3["未见等价的本机返工信号观察机制"]
+
+  classDef hub fill:#0d1726,stroke:#0d1726,color:#ffffff
+  classDef ours fill:#e6f4f0,stroke:#0b6e5f,color:#0b3d35
+  classDef oursHead fill:#cdebe4,stroke:#0b6e5f,color:#0b3d35
+  classDef theirs fill:#f1f5f9,stroke:#64748b,color:#334155
+  classDef theirsHead fill:#e2e8f0,stroke:#64748b,color:#1e293b
+  class root hub
+  class proj oursHead
+  class other theirsHead
+  class p1,p2,p3 ours
+  class o1,o2,o3 theirs
+  linkStyle default stroke:#8c9bab,stroke-width:1.5px
+```
 
 如果你已有自己的文档布局约定、偏好自适应现有文件的工具，这类项目可能更合适；本项目把整套布局一起纳入协议。
-
-</details>
-
-适合：一个任务会跨越多个 agent 实例，或要在不同宿主之间转手；需要留下“为什么这么定、下一步做什么、哪些别动”；想让交接可检查、可迁移，而不是靠记忆。
-
-不适合：纯问答、一次性脚本；已经有完善工单/项目管理流程，且不需要 agent 读上下文的场景；只想保留一张交接卡、不愿被规定文档布局的项目。
 
 ## 快速开始
 
@@ -67,10 +102,16 @@ Windows 双击 `安装.bat`；macOS / Linux 需要 bash，git 可选。没有 gi
 2. **收工**：说「收工」或 `--suspend`，写卡并生成 `handoff/PROMPT.md`。
 3. **接手**：下次（或换 agent）说「接手」或 `--resume`。
 
-之后不用记命令，自然语言即可；`--check` 用于体检，`--printpath` 用于排查路径。
+日常循环是 **建档 → 工作（状态、坑、下一步有变化时更新 `CONTEXT.md`）→ 收工 → 接手**：换会话或换 agent 时，卡留在项目里接着读；顶部封面图里的「Agent A → Agent B」就是其中一次收工与接手。
+
+之后不用记命令，对 agent 说自然语言即可；`--check` 用于体检。排查「装到哪了、各宿主安装副本是否最新」可对 agent 说「路径诊断」（`--printpath`），也可自己在终端跑：
+
+```bash
+bash scripts/handoff.sh --printpath   # Windows 也可直接跑：scripts\运行时.bat --printpath
+```
 
 > [!NOTE]
-> 旧项目先跑 `--doc` 整理布局；没有 `handoff/` 不会自动创建。
+> 旧项目先跑 `--doc`（默认 `--guard`）整理布局；默认 `--doc` 不会凭空生成 `CONTEXT.md`。只有显式 `--doc --init` 才在确认后新增缺失的 `CONTEXT.md` 等角色，不覆盖已有内容。
 
 ### 让 agent 装
 
@@ -113,20 +154,45 @@ agent 会把 skill 安装到当前宿主的 `skills/multi-agent-task-handoff`，
 
 一次只用一个命令；`--suspend` / `--probe` / `--post` / `--doc` 的默认值读 `[defaults]`，`--gear` 可改，显式参数覆盖。语法、默认值、副作用与错误见 [docs/COMMANDS.md](docs/COMMANDS.md)，协议正文见 [SKILL.md](SKILL.md)。
 
-## 交接卡长什么样
+### 在终端直接跑脚本
 
-```text
-<项目目录>/
-├─ README.md          # 项目说明；scope=root
-├─ docs/              # 设计/方案/指导类；scope=docs
-├─ plan/              # 计划产出；scope=plan（宿主 plan mode / agent 手写）
-└─ handoff/           # 交接文档；scope=handoff
-   ├─ CONTEXT.md      # 交接卡：状态、下一步、记忆提炼、坑、记录
-   ├─ PROMPT.md       # 交接指针，自动生成，默认 gitignore
-   └─ COMPACT_BACKUP.md  # 压卡搬出的历史
+上面的场景表是**发给 agent 的指令**。按执行位置分两层（与 `--help` 的「执行层」一致）：
+
+- **agent 层**：`--resume` / `--suspend` / `--post` / `--check` / `--fix` / `--probe` / `--workspace` 由 agent 按 `SKILL.md` 执行，**不是** `scripts/handoff.sh` 的参数；在上表里输入 `--printpath`、`--gear`、`--doc`，也是由 agent 按协议流程处理。
+- **脚本层**：终端、脚本或 CI 不经过 agent 时，入口是 `scripts/handoff.sh`，直接支持 `--printpath` / `--doc` / `--syncall` / `--push` / `--save` / `--gear` / `--observe`（脚本侧 `--doc` 只做 `--guard` 检查；`--doc --init` 只提示交给 agent，不写文件）。
+
+常用终端命令：
+
+```bash
+bash scripts/handoff.sh --printpath          # 只读路径 / 宿主 / 各安装副本 commit 诊断
+bash scripts/handoff.sh --syncall --dryrun   # 预演对齐各宿主安装副本（源仓库或发布包内运行；去掉 --dryrun 才实写）
+bash scripts/handoff.sh --push --dryrun      # 只跑密钥与卡片新鲜度门禁，不推送
+bash scripts/handoff.sh --save -m "说明"     # 自测与门禁通过后提交、同步副本并推送（默认只提交已跟踪文件）
 ```
 
-交接卡节选：
+Windows 终端也可写成 `scripts\运行时.bat --printpath`（自动定位 Git 自带的 bash）。常用体检 `--check` / `--fix` 属于 agent 层，请在对话里让 agent 跑，不要在 `handoff.sh` 后传 `--check`。
+
+## 交接卡目录布局
+
+交接卡指 `handoff/CONTEXT.md`（≤100 行）。它的「目录」就是卡内固定章节，按「锚点 → 目标 → 状态 → 行动 → 经验与坑 → 追溯」排好，接手 agent 顺着读完就能续干：
+
+```text
+handoff/CONTEXT.md（交接卡本体，≤100 行）
+├─ 头部元信息           # 任务一句话/范围、更新时间、项目目录、git 锚点（不写死 SHA）、验证命令
+├─ ## 文档              # 项目文档链接与阅读对象；只指路、不复制正文
+├─ ## 目标与完成定义    # 目标一句话 + 可验证完成标准，不写过程
+├─ ## 现在在哪          # 已完成（压成结果）、进行中、在飞文件（勿动）
+├─ ## 下一步            # 只写 1–3 条可执行动作，不写愿望或背景
+├─ ## MEMORY 提炼       # 只留影响下一任的规则/偏好，带证据锚点；不复制原文，没有写「无」
+├─ ## 坑与约束          # 按类归并（≤10 类）、带证据锚点；不重复协议边界
+├─ ## 交接记录          # 关键动作流水（≤10 条），超出先压入 COMPACT_BACKUP.md
+├─ ## 相关仓（可选）    # 仅跨仓任务保留，列依赖仓路径与分支 / HEAD
+└─ ## 参考 ID           # 只放可回读的 ID / 路径，不复制会话历史
+```
+
+其中「现在在哪、下一步、MEMORY 提炼、坑与约束」是交接主体的核心四节（封面图卡片里画的就是这四节），其余是锚点、目标与追溯用的辅助节；卡超限时把旧流水与已完成明细搬进 `COMPACT_BACKUP.md`，只留当前状态。
+
+交接卡内容节选（以「现在在哪」「下一步」为例）：
 
 ```markdown
 ## 现在在哪
@@ -139,19 +205,52 @@ agent 会把 skill 安装到当前宿主的 `skills/multi-agent-task-handoff`，
 2. 跑 `npm test` 后提交
 ```
 
-| 产物 | 位置 | 用途 |
-|---|---|---|
-| 交接卡 | `handoff/CONTEXT.md` | 下一位 agent 的入口 |
-| 交接指针 | `handoff/PROMPT.md` | 发送给接手 agent 的短消息源 |
-| 历史归档 | `handoff/COMPACT_BACKUP.md` | 卡超限时把日志搬出 |
-| 计划产出 | `plan/` | 宿主计划模式或 agent 手写的可执行计划；受 `--doc` 布局/标记/迁移约束（scope=plan） |
-| 能力缓存 | `$AGENT_CONFIG/AGENT_CAPABILITIES.md` | 宿主差异与实测结论 |
-| 机器配置 | `$AGENT_CONFIG/config.toml` | 工作区根等偏好 |
-| 安装注册表 | `$AGENT_CONFIG/sync-paths` | 本机已安装的宿主副本；从源仓库收工时同步，安装副本跳过 |
-| 观察记录 | `$AGENT_CONFIG/OBSERVATIONS.md` | 本机 skill 异常与交接返工信号；默认开启 |
-| 副本备份 | `$AGENT_CONFIG/backups/` | 安装副本重装前的本地改动备份；不自动清理 |
+再看**磁盘上的文件位置**（目标项目的目录布局，交接文档集中在 `handoff/`）：
 
-统一布局：GitHub 项目 README 固定在根（非 GitHub 项目按需），设计/方案/指导类在 `docs/`，计划产出在 `plan/`，交接文档在 `handoff/`。旧布局由 `--doc` 迁移，只移动、不复制；宿主默认计划库中能归属本项目的计划文件也由 `--doc` 迁入 `plan/`（跳过最近 10 分钟修改的文件，目标同名冲突停）。
+```text
+<项目目录>/
+├─ README.md              # 项目说明（使用者入口）；scope=root
+├─ docs/                  # 设计 / 方案 / 指导类；scope=docs
+├─ plan/                  # 计划产出（宿主计划模式 / agent 手写，受 --doc 约束）；scope=plan
+└─ handoff/               # 交接文档目录；scope=handoff
+   ├─ CONTEXT.md          # 交接卡：下一位 agent 的主入口，记录状态、下一步、记忆与坑
+   ├─ PROMPT.md           # 交接指针：发给接手 agent 的短消息源，自动生成，默认 gitignore
+   └─ COMPACT_BACKUP.md   # 历史归档：压卡时把超限流水与旧记录搬到这里
+```
+
+布局与迁移规则：GitHub 项目 README 固定在根（非 GitHub 项目按需），各目录与 `scope` 标记必须一致；旧布局由 `--doc` 迁移（只移动、不复制）；宿主默认计划库中归属明确、非近 10 分钟修改且非当前会话使用的计划直接迁入 `plan/` 并补 `scope=plan`，归属不明或同名冲突才停下确认。机器级状态（`$AGENT_CONFIG`）不属于项目目录，各文件用途与换机取舍见下文「边界与注意事项」中的「换机要带什么？」。
+
+## 仓库结构与模块
+
+本仓库自身既是 **skill 包**（安装进各宿主 `skills/multi-agent-task-handoff/` 的内容），也是**源仓库**（带 `.git`，在这里维护协议、跑自测、出发布包）。安装副本只装包文件、不带 `.git`，因此「对齐所有安装副本」的 `--syncall` 要从源仓库或发布包解压目录运行。
+
+包文件固定在根，本仓库自身的目录与模块职责对应如下（注释为关键职责简写）：
+
+```text
+multi-agent-task-handoff/
+├─ README.md                    # 项目说明（本文件，scope=root）
+├─ SKILL.md                     # 协议正文：agent 操作规程与边界
+├─ install.sh                   # 安装器：识别宿主装入 skills/、首装播种模板
+├─ 安装.bat                     # Windows 双击安装入口
+├─ .gitignore                   # 忽略 PROMPT.md、plan/、dist/ 等
+├─ assets/                      # 模板与固定清单（模板只播种缺失文件）
+│  ├─ *.tpl                     # 9 个配置 / 文档模板
+│  ├─ HELP.txt                  # --help 帮助全文
+│  ├─ CHECK.md                  # C01–C16 体检清单
+│  └─ PROBE.md                  # --probe 能力实测清单
+├─ scripts/                     # 运行时与维护脚本
+│  ├─ handoff.sh                # 脚本层入口：诊断、guard、同步、保存/推送、挡位
+│  ├─ lib.sh                    # 共享库：配置、工作区、宿主识别与路径转换
+│  ├─ selftest.sh               # 机械回归自测（临时目录运行、不联网）
+│  ├─ release.sh                # 发布打包：git tag → tar.gz / zip / SHA256SUMS
+│  └─ 运行时.bat                # Windows 终端入口（转发参数给 handoff.sh）
+├─ docs/                        # 设计与命令参考（DESIGN.md、COMMANDS.md）
+├─ handoff/                     # 本仓库开发的交接卡（CONTEXT.md 等）
+├─ plan/                        # 本地计划产出（是否 gitignore 由用户决定）
+└─ dist/                        # 发布包本地输出（默认 gitignore）
+```
+
+机器级状态统一放在 `$AGENT_CONFIG`（`config.toml`、`AGENT_CAPABILITIES.md`、`sync-paths`、`backups/`、`OBSERVATIONS.md`），不随项目仓库走，用途见下文「换机要带什么？」。此处仓库树仅列关键文件；完整目录布局、模块接缝与维护流程见 [docs/DESIGN.md](docs/DESIGN.md) 附录 A「架构与目录」和附录 B「测试、发布与运维」。
 
 ## 边界与注意事项
 
@@ -247,7 +346,7 @@ agent 会把 skill 安装到当前宿主的 `skills/multi-agent-task-handoff`，
 | 文档 | 阅读对象 | 内容 |
 |---|---|---|
 | [README.md](README.md) | 使用者 | 这是什么、怎么跑、限制（本文） |
-| [docs/DESIGN.md](docs/DESIGN.md) | 评审 / 开发 | 摘要、方案、备选、风险、决策 |
+| [docs/DESIGN.md](docs/DESIGN.md) | 评审 / 开发 | 摘要、方案、备选、风险、决策；附录 A 仓库布局与模块接缝，附录 B 维护流程 |
 | [docs/COMMANDS.md](docs/COMMANDS.md) | 使用者 | 命令参考：语法、默认值、副作用、错误 |
 | [handoff/CONTEXT.md](handoff/CONTEXT.md) | 接手 agent | 完整文档表、当前状态、下一步、记忆提炼、坑 |
 

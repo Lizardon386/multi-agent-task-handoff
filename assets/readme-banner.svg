@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="banner-title banner-desc">
   <title id="banner-title">multi-agent-task-handoff</title>
-  <desc id="banner-desc">换 agent、换宿主、换个会话，不用从头讲，接着干。轻：仅依赖 shell，无服务无钩子，仅显式运行，接手只读两张卡。稳：模板规范、结构稳定，单写者，冲突就停不覆盖，带密钥就拦。准：16 项体检能查能修，收工提炼宿主记忆，踩过的坑不再犯。右侧是 Agent A 收工写卡、Agent B 接手读卡的闭环，卡片上列着交接卡四节：现在在哪、下一步、MEMORY 提炼、坑与约束。</desc>
+  <desc id="banner-desc">换 agent、换宿主、换个会话，不用从头讲，接着干。轻：仅依赖 shell，无服务无钩子，仅显式运行，接手只读两张卡。稳：模板规范、结构稳定，单写者，冲突就停不覆盖，带密钥就拦。准：16 项体检能查，可修项能修，收工提炼宿主记忆，踩过的坑不再犯。右侧是 Agent A 收工写卡、Agent B 接手读卡的闭环，卡片上列着交接卡四节：现在在哪、下一步、MEMORY 提炼、坑与约束。</desc>
   <style>
     .mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace; }
     .cjk { font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; }
@@ -34,7 +34,7 @@
   <text class="cjk" x="72" y="168" font-size="23" fill="#e2e8f0">换 agent、换宿主、换个会话，不用从头讲，接着干。</text>
   <text class="cjk" x="72" y="232" font-size="19"><tspan fill="#5eead4" font-weight="700">轻</tspan><tspan fill="#cbd5e1" dx="16">仅依赖 shell，无服务无钩子；仅显式运行，接手只读两张卡</tspan></text>
   <text class="cjk" x="72" y="276" font-size="19"><tspan fill="#5eead4" font-weight="700">稳</tspan><tspan fill="#cbd5e1" dx="16">模板规范、结构稳定；单写者，冲突就停不覆盖；带密钥就拦</tspan></text>
-  <text class="cjk" x="72" y="320" font-size="19"><tspan fill="#5eead4" font-weight="700">准</tspan><tspan fill="#cbd5e1" dx="16">16 项体检能查能修；收工提炼宿主记忆；踩过的坑不再犯</tspan></text>
+  <text class="cjk" x="72" y="320" font-size="19"><tspan fill="#5eead4" font-weight="700">准</tspan><tspan fill="#cbd5e1" dx="16">16 项体检能查，可修项能修；收工提炼宿主记忆；踩过的坑不再犯</tspan></text>
 
   <!-- 右：收工 → 交接卡（四节）→ 接手 -->
   <rect x="660" y="161" width="96" height="52" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#5eead4" stroke-width="1.5"/>
