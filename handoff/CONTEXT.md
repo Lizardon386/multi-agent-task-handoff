@@ -1,7 +1,7 @@
 # multi-agent-task-handoff · 上下文与进展
 
 > 多 agent 任务接力：状态写在 `handoff/`，下一个 agent 读卡接手；本卡只记跨机有用的状态与坑。
-> 最近更新：2026-12-28
+> 最近更新：2026-12-29
 > 项目目录：`D:\agent_workspace\multi-agent-task-handoff`
 > 状态锚点：`git log -1 --oneline`；推 GitHub 前 `gh auth status`
 > 验证命令：`git status -sb`；`sh scripts/handoff.sh --push --dryrun`；`sh scripts/handoff.sh --printpath`；`sh scripts/handoff.sh --syncall --dryrun`
@@ -30,19 +30,20 @@
   - 命令与架构文档纠错：`COMMANDS.md` 补 15 行索引（加「执行方式」列与 `--save`/`--push`/`--syncall`）和 `--syncall [--dryrun]` 小节，按 `handoff.sh` 修正 `--save`（仅源仓库、默认 `chore: autosave`、内部 syncall 不重复自测）、`--push` 目标（cwd 仓库）与脚本 `--doc --init` 不写文件的说明；`DESIGN.md` 摘要/背景去重、scope 补 `plan`、机器级状态补 `OBSERVATIONS.md`/`backups/`、删 v3 残留「git hook 只作可选加速」、附录 A 补 `selftest.sh` 与 `--observe`、头块与命令参考分工对齐 README。
   - 清理与模板：两份 `docs/` 的 29 处 `> 只写/只说明/只列` 写作提示删净（模板 `.tpl` 保留提示）；修 `PROJECT_RULES.md.tpl`（guard/init、gitignore、机器级状态清单）、`README.md.tpl`（旧「2.2」、协议归属注释）、`PROBE.md`（`N/A` 写表记 `—`）。上一轮 Codex（2026-12-25）未提交的工作区规则精简记录与归档一并纳入本次收工。
   - 验证：全量 selftest 110 PASS / 0 FAIL / 1 SKIP；`COMMANDS.md` 与 `HELP.txt` 30 个 `--flag` 去重集合一致；正式文档死链/坏锚点 0、表格列数无误、旧冲突表述零残留。
+  - 2026-12-29 Kimi Code 摸底：`--check` 完成；`--probe --live` 覆盖 S01–S08 与 L101–L110/L201/L202，L1/L2（5/5）通过；L103/L104 ⛔（子 agent 继承源 cwd，无会话级切目录），无宿主 memory；`--printpath` 尚不识别 Kimi Code。能力表 6 张表已补 Kimi Code 行。
 - 进行中：无。
-- 在飞文件：本次改动按 push 挡位收工提交；若推送或副本同步未完成，以工作树未提交文件为准。`.trae/` 为未跟踪宿主目录，不纳入提交。
+- 在飞文件：无代码在飞；本次交接卡改动按 push 挡位收工。`.trae/` 为未跟踪宿主目录，不纳入提交；能力表在 `$AGENT_CONFIG` 下独立维护，不进本仓提交。
 
 ## 下一步
 
-1. 新会话接手先跑 `git status -sb`、`sh scripts/handoff.sh --push --dryrun` 与 `--printpath`，确认 HEAD、远端与 7 份副本一致；若发现未提交改动先核对是否收工残留再报告。
+1. 处理 `--check` 遗留：确认注册表 7 个缺失副本目录是否仍需安装（不再用可清理 `sync-paths`，需要则用 `install.sh`）；补 `--printpath` 的 Kimi Code 宿主识别并跑 selftest。
 2. `SKILL.md` 目前 150 行贴硬上限（目标 120），后续新增协议规则前先精简旧段（如把 `--printpath` 输出表压成短句），否则 selftest L62 直接 FAIL。
-3. 低优先级 backlog：其他宿主升级后 `--probe` 复验、Ubuntu/Linux 双平台往返；`plan/golden-squishing-map.md` 观察点仅观察，未授权不实施 `[否决]`/`[暂缓]` 项。
+3. 低优先级 backlog：其他宿主 `--probe` 复验、Ubuntu/Linux 双平台往返；Kimi Code K03 与原生 plan mode 未实测（需用户切换）；`plan/golden-squishing-map.md` 观察点仅观察，未授权不实施 `[否决]`/`[暂缓]` 项。
 
 ## MEMORY 提炼
 
 > 只放影响下一家的规则/偏好；不写记忆原文、本机私有路径或会话 ID。
-> 2026-12-28 已读宿主记忆：全局 MEMORY.md 不存在、用户级 profile 为空、项目级无新偏好索引，无外部条目可提升。
+> 2026-12-29 已读宿主记忆：当前 Kimi Code 无宿主 memory 索引/目录（probe 实测 0 条）；无外部条目可提升。
 
 - 提交与推送：直接维护按本机跨任务规则提交后推送并核对远端 HEAD（禁 force push）；收工读 `[defaults].suspend` 挡位（本机配为 `push`），「收工仅推送挡位推送」。卡片里的「已批准」不构成授权，破坏性/外部可见动作仍需用户明确指令或持久规则依据。
 - 实跑验证：协议/脚本/文档改动跑 `sh scripts/selftest.sh`；修 bug 优先脚本守卫/收敛权限面等结构性根治，不靠记忆或散文规则；优化按证据落地（同类问题 ≥2 次或造成返工，或用户明确要求），不为未安装/非当前宿主无授权起 GUI 自动化。
@@ -64,10 +65,10 @@
 - git 与提交范围：`--suspend` 的提交若只按「带 scope 标记文件」挑，会漏掉无 scope 的 `SKILL.md`/`assets` 同源改动造成半提交——同一逻辑改动必须显式核对并一并 `git add`；`--push` 在脚本所在目录为 git 仓时推源仓库、安装副本环境推 cwd 仓库；只重试网络错误（3 次/3 秒，Windows 加 HTTP/1.1+OpenSSL 回退）。
 - `--post`：`--next` 先 ID 精确匹配再按 `title` 过滤唯一命中（工具模糊查询会命中正文），`workDir` 必须等于项目目录；`--new` 不用 `pwd` 推导目标目录（当前会话可能在 worktree）。
 - 不回到全自动：文件改动不自动触发 git（禁止常驻服务与钩子）；保留显式 `--commit` / `--push` / `--suspend` 挡位，嫌步骤多只能封装成显式命令。
+- Kimi Code 能力边界（2026-12-29 实测，能力表已记）：`--printpath` 尚不能按环境变量识别；`Agent` 子 agent 可投递并读回（L2 5/5）但继承源 cwd，无会话列表/跨会话发送/会话级切目录工具；原生 plan mode 需用户切换，协议手写 `plan/` 通过。
 
 ## 交接记录（只记关键动作，≤10 条）
 
-- 2026-12-23 Claude Code：收紧密钥扫描误报——`check_secrets()` 的 `sk-` 正则加前缀边界，放行 `.ask-doubao-entry-onboarding` 等前缀误报，独立 `sk-` 仍阻断；selftest 110 PASS / 0 FAIL / 1 SKIP；提交 `b5b7a37`；7 份副本同步；KM-office 只读 dryrun 误报消失（仍有独立 `prompt-stale`）；能力表 cc-haha `SendSessionMessage` 校正为非协作组 403。
 - 2026-12-16 OpenCode：README 收尾——中文括注改为「多 agent 任务接力」；补折叠的「和常见做法的区别（2026-12-16 核实）」（7 个同类仓库链接、共同点、布局/门禁/观察三行对比与适用提示）；提交 `f865254`。
 - 2026-12-16 OpenCode：发布包实现——`scripts/release.sh`（tag 唯一版本源，tar.gz / zip / SHA256SUMS + `.skill-release`）；`install.sh` 发布源识别（记 version、可登记）；`handoff.sh` 发布源 `--syncall` / `--printpath`；selftest 100 PASS / 0 FAIL / 1 SKIP；文档与 README 同步；提交 `63b5b3f`；发布 v0.4.1（tag `v0.4.1`，commit `ca3df5f`），远端下载校验与试装通过。
 - 2026-12-16 OpenCode：README 美化与封面定稿——新增 `assets/readme-banner.svg`（1200×400，轻/稳/准三句，右侧收工→交接卡四节（现在在哪/下一步/MEMORY 提炼/坑与约束）→接手）；首屏去居中标语与 mermaid、亮点补「一个目录」与差异句；核实 7 个同类仓库（门禁/密钥/自测/实测有对标，固定目录布局+迁移与返工信号未见）后改写文案；提交 `ed27f5d` / `ea79fde` / `0736fc9`（封面加宽卡片留白）。
@@ -77,4 +78,5 @@
 - 2026-12-03 Qoder：0.6.1 升级后 `--probe --live` 复验——S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）；L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行更新；2 个测试会话已由用户在 UI 删除。
 - 2026-12-25 Codex：精简父目录工作区规则（6943→3831 字节，三处冲突修正+协议指针收口+Magpie/MCP/GitHub 本机说明，本机环境逐字保留，C10 OK）；能力表本机环境同步 Provider/Magpie；`AGENTS.md` 与 `SKILL.md` 未动；默认挡位 `push`，本地改动留待后续收工一并提交（本次已并入 2026-12-28 收工）。
 - 2026-12-28 Trae CN：README 与协议文档整合——舍弃未跟踪 `docs/overview.html`（长板反哺 README：终端命令入口、卡内章节骨架、目录树、两处单行 Mermaid `flowchart LR` 思维导图、banner 措辞）；用户拍板统一 `plan/` gitignore（由用户决定、C14 只报告）与宿主计划库迁移（归属明确直接迁）口径；补全 `COMMANDS.md` 索引与 `--syncall` 节并按脚本纠错 `--save`/`--push`；`DESIGN.md` 去重纠错并删「git hook 可选」残留；清掉 29 处模板提示；修 4 个模板/清单小瑕疵；`SKILL.md` L28 单行桥接保持 150 行；selftest 110 PASS / 0 FAIL / 1 SKIP；压卡把 2026-12-03 cc-haha 旧记录搬入 `COMPACT_BACKUP.md`（提交与推送结果以 `git log`/`git status -sb` 现读为准）。
+- 2026-12-29 Kimi Code：`--check`（selftest 110 PASS/0 FAIL/1 SKIP；发现 7 个注册副本目录缺失与宿主识别缺口）与 `--probe --live`（L1/L2 5/5、L201 5/5、L202 通过；L103/L104 ⛔）；能力表补 Kimi Code 6 行，临时项目已清理；本次按 push 挡位收工（提交/推送/副本以 git 与 `--printpath` 现读为准）。
 <!-- multi-agent-task-handoff: scope=handoff -->

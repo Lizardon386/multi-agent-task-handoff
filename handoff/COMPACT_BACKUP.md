@@ -217,4 +217,8 @@
 
 - 2026-12-03 cc-haha：L110 临时项目实跑通过——计划落 `<临时项目>/plan/<随机名>.md`，默认库无文件，会话存储可按 cwd 编码反查；能力表 cc-haha 行更新为 ✅ S08+L110；临时项目已删。
 
+## 交接记录搬出（2026-12-29 自 CONTEXT 压卡搬出）
+
+- 2026-12-23 Claude Code：收紧密钥扫描误报——`check_secrets()` 的 `sk-` 正则加前缀边界，放行 `.ask-doubao-entry-onboarding` 等前缀误报，独立 `sk-` 仍阻断；selftest 110 PASS / 0 FAIL / 1 SKIP；提交 `b5b7a37`；7 份副本同步；KM-office 只读 dryrun 误报消失（仍有独立 `prompt-stale`）；能力表 cc-haha `SendSessionMessage` 校正为非协作组 403。
+
 <!-- multi-agent-task-handoff: scope=handoff -->
