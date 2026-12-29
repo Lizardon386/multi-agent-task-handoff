@@ -32,11 +32,11 @@
   - 验证：全量 selftest 110 PASS / 0 FAIL / 1 SKIP；`COMMANDS.md` 与 `HELP.txt` 30 个 `--flag` 去重集合一致；正式文档死链/坏锚点 0、表格列数无误、旧冲突表述零残留。
   - 2026-12-29 Kimi Code 摸底：`--check` 完成；`--probe --live` 覆盖 S01–S08 与 L101–L110/L201/L202，L1/L2（5/5）通过；L103/L104 ⛔（子 agent 继承源 cwd，无会话级切目录），无宿主 memory；`--printpath` 尚不识别 Kimi Code。能力表 6 张表已补 Kimi Code 行。
 - 进行中：无。
-- 在飞文件：无代码在飞；本次交接卡改动按 push 挡位收工。`.trae/` 为未跟踪宿主目录，不纳入提交；能力表在 `$AGENT_CONFIG` 下独立维护，不进本仓提交。
+- 在飞文件：无代码在飞；本次交接卡改动按 push 挡位收工。`--syncall` 已补建注册表 8 个目标并显示 8 份全部当前。`.trae/` 为未跟踪宿主目录，不纳入提交；能力表在 `$AGENT_CONFIG` 下独立维护，不进本仓提交。
 
 ## 下一步
 
-1. 处理 `--check` 遗留：确认注册表 7 个缺失副本目录是否仍需安装（不再用可清理 `sync-paths`，需要则用 `install.sh`）；补 `--printpath` 的 Kimi Code 宿主识别并跑 selftest。
+1. 补 `--printpath` 的 Kimi Code 宿主识别（如按 `KIMI_CODE_SESSION_ID` / `KIMI_CODE_*` 识别）及所需安装映射，改后跑 selftest。
 2. `SKILL.md` 目前 150 行贴硬上限（目标 120），后续新增协议规则前先精简旧段（如把 `--printpath` 输出表压成短句），否则 selftest L62 直接 FAIL。
 3. 低优先级 backlog：其他宿主 `--probe` 复验、Ubuntu/Linux 双平台往返；Kimi Code K03 与原生 plan mode 未实测（需用户切换）；`plan/golden-squishing-map.md` 观察点仅观察，未授权不实施 `[否决]`/`[暂缓]` 项。
 
@@ -78,5 +78,5 @@
 - 2026-12-03 Qoder：0.6.1 升级后 `--probe --live` 复验——S+L1/L2 5/5、K03 fork 独立；L103/L104 ⛔（仅已注册 workspace、无会话切目录）；L110 ⛔（agent 无 `EnterPlanMode`），协议写临时项目 `plan/` 实测通过；能力表 Qoder 行与计划产出行更新；2 个测试会话已由用户在 UI 删除。
 - 2026-12-25 Codex：精简父目录工作区规则（6943→3831 字节，三处冲突修正+协议指针收口+Magpie/MCP/GitHub 本机说明，本机环境逐字保留，C10 OK）；能力表本机环境同步 Provider/Magpie；`AGENTS.md` 与 `SKILL.md` 未动；默认挡位 `push`，本地改动留待后续收工一并提交（本次已并入 2026-12-28 收工）。
 - 2026-12-28 Trae CN：README 与协议文档整合——舍弃未跟踪 `docs/overview.html`（长板反哺 README：终端命令入口、卡内章节骨架、目录树、两处单行 Mermaid `flowchart LR` 思维导图、banner 措辞）；用户拍板统一 `plan/` gitignore（由用户决定、C14 只报告）与宿主计划库迁移（归属明确直接迁）口径；补全 `COMMANDS.md` 索引与 `--syncall` 节并按脚本纠错 `--save`/`--push`；`DESIGN.md` 去重纠错并删「git hook 可选」残留；清掉 29 处模板提示；修 4 个模板/清单小瑕疵；`SKILL.md` L28 单行桥接保持 150 行；selftest 110 PASS / 0 FAIL / 1 SKIP；压卡把 2026-12-03 cc-haha 旧记录搬入 `COMPACT_BACKUP.md`（提交与推送结果以 `git log`/`git status -sb` 现读为准）。
-- 2026-12-29 Kimi Code：`--check`（selftest 110 PASS/0 FAIL/1 SKIP；发现 7 个注册副本目录缺失与宿主识别缺口）与 `--probe --live`（L1/L2 5/5、L201 5/5、L202 通过；L103/L104 ⛔）；能力表补 Kimi Code 6 行，临时项目已清理；本次按 push 挡位收工（提交/推送/副本以 git 与 `--printpath` 现读为准）。
+- 2026-12-29 Kimi Code：`--check`（selftest 110 PASS/0 FAIL/1 SKIP；当时发现 7 个注册副本目录未建立与宿主识别缺口，收工 `--syncall` 后 8 份已全部当前）与 `--probe --live`（L1/L2 5/5、L201 5/5、L202 通过；L103/L104 ⛔）；能力表补 Kimi Code 6 行，临时项目已清理；按 push 挡位收工（提交/推送/副本以 git 与 `--printpath` 现读为准）。
 <!-- multi-agent-task-handoff: scope=handoff -->
